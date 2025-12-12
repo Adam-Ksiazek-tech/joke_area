@@ -22,4 +22,28 @@ w kolekcji jokesdb.jokes
 
 mongodb://root:example@localhost:27018/
 
-##
+### Mongo Express
+
+http://localhost:8082
+
+## Przydatne komendy
+
+docker-compose up -d mongo_express
+
+docker-compose logs -f mongo_express
+
+## FastAPI
+
+http://localhost:8000
+
+## Import JSON do Mongo:
+
+POST http://localhost:8000/import-json
+
+# Pobieranie wiadomości zaczynających się od #:
+
+GET http://localhost:8000/messages/?prefix=#
+
+## Swagger
+
+http://localhost:8000/docs

@@ -12,14 +12,21 @@ class MongoService:
         self.db = self.client[db_name]
         self.collection = self.db[collection_name]
 
-    def insert_messages(self, messages: List[Dict]):
-        if not messages:
+    def insert_message(self, message: Dict):
+        if not message:
             return
 
+        msg_id = message.get("id")
+        self.collection.update_one(
+            {"id": msg_id},  # upsert po id
+            {"$set": message},
+            upsert=True
+        )
+
+    def insert_messages(self, messages: List[Dict]):
         for msg in messages:
-            msg_id = msg.get("id")
-            self.collection.update_one(
-                {"id": msg_id},
-                {"$set": msg},
-                upsert=True
-            )
+            self.insert_message(msg)
+
+    def find_by_text_prefix(self, prefix: str) -> List[Dict]:
+        query = {"text": {"$regex": f"^{prefix}"}}
+        return list(self.collection.find(query))

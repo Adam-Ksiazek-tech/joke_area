@@ -26,11 +26,22 @@ services:
       - ./data:/data
     env_file:
       - .env
+    ports:
+      - "8000:8000"
+
+  mongo_express:
+    image: mongo-express
+    container_name: joke_mongo_express
+    restart: always
+    ports:
+      - "8082:8081"
+    env_file:
+      - .env
     environment:
-      MONGO_URI: ${MONGO_URI}
-      MONGO_DB: ${MONGO_DB}
-      MONGO_COLLECTION: ${MONGO_COLLECTION}
-    command: ["python", "app.py"]
+      ME_CONFIG_MONGODB_URL: ${MONGO_URI}
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: "true"
+      ME_CONFIG_BASICAUTH: "false"
 
 volumes:
   mongo_data:
+  data:
