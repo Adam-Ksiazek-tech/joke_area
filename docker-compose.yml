@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  joke_mongodb:
+    image: mongo:7
+    container_name: joke_mongodb
+    restart: always
+    env_file:
+      - .env
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports:
+      - "${MONGO_PORT}:${MONGO_PORT}"
+    command: ["--port", "${MONGO_PORT}"]
+    volumes:
+      - mongo_data:/data/db
+
+  joke_app:
+    build: ./app
+    container_name: joke_app
+    depends_on:
+      - joke_mongodb
+    volumes:
+      - ./app:/app
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB}
+      MONGO_COLLECTION: ${MONGO_COLLECTION}
+    command: ["python", "app.py"]
+
+volumes:
+  mongo_data:
