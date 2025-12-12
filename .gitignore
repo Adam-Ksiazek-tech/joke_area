@@ -1,0 +1,36 @@
+# === Foldery projektu ===
+data/
+
+# === VS Code ===
+.vscode/
+*.code-workspace
+
+# === Node.js (jeśli projekt używa) ===
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build
+dist/
+build/
+out/
+
+# Environment
+.env
+.env.*
+*.local
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# OS system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
