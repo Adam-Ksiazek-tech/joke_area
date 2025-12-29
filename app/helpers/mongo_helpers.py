@@ -30,7 +30,65 @@ def clear_collection(collection: Collection) -> dict:
     deleted_count = collection.delete_many({}).deleted_count
     return {"status": "ok", "deleted_count": deleted_count}
 
-def get_unique_text_voting(collection) -> list[dict]:
+def get_unique_text_voting(collection: Collection) -> list[dict]:
+    """
+    Zwraca listę unikalnych #tagów i listę użytkowników, którzy je wpisali.
+    Obsługuje wiele tagów w jednym polu text (oddzielonych newline).
+    """
+
+    pipeline = [
+        # 1. rozbij text na linie
+        {
+            "$addFields": {
+                "tags": { "$split": ["$text", "\n"] }
+            }
+        },
+
+        # 2. każdy tag jako osobny dokument
+        { "$unwind": "$tags" },
+
+        # 3. trim spacji
+        {
+            "$addFields": {
+                "tag": { "$trim": { "input": "$tags" } }
+            }
+        },
+
+        # 4. tylko tagi zaczynające się od #
+        {
+            "$match": {
+                "tag": { "$regex": "^#" }
+            }
+        },
+
+        # 5. grupowanie
+        {
+            "$group": {
+                "_id": "$tag",
+                "vouting": { "$addToSet": "$sender.name" }
+            }
+        },
+
+        # 6. format wyjścia
+        {
+            "$project": {
+                "_id": 0,
+                "uniq_player_name": "$_id",
+                "vouting": 1,
+                "count": { "$size": "$vouting" }
+            }
+        },
+
+        # 7. sortowanie po liczbie głosów
+        {
+            "$sort": { "count": -1 }
+        }
+    ]
+
+    results = list(collection.aggregate(pipeline))
+    return results
+
+def get_unique_text_voting_v1(collection) -> list[dict]:
     """
     Zwraca listę unikalnych tekstów (#tagów) i użytkowników, którzy je napisali.
     Format: {"uniq_player_name": "#Bogusia", "vouting": ["Kris.74", "aatib"], "count": 2}

@@ -47,3 +47,19 @@ GET http://localhost:8000/messages/?prefix=#
 ## Swagger
 
 http://localhost:8000/docs
+
+### Mongo
+#### usunięcie indexu
+
+docker exec -it joke_mongodb mongosh \
+  -u root \
+  -p example \
+  --port 27018
+
+use jokes
+
+show collections
+
+db.diax_messages.getIndexes()
+
+db.diax_messages.dropIndex("conversationId_1")
