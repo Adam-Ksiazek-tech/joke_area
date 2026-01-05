@@ -1,25 +1,32 @@
 from dataclasses import dataclass
 from typing import Dict
 
+from helpers.diax_text_parser import calculate_text_value
+
 
 @dataclass
 class DiaxMessageDTO:
     id: int
     conversationId: int
     text: str
+    text_value: int
     date: str
     sender_name: str
+    sender_player_id: str
 
     @staticmethod
     def from_dict(data: Dict) -> "DiaxMessageDTO":
         sender = data.get("sender", {})
+        text = data.get("text", "")
 
         return DiaxMessageDTO(
             id=data["id"],
             conversationId=data["conversationId"],
-            text=data.get("text", ""),
+            text=text,
+            text_value=calculate_text_value(text),
             date=data.get("date", ""),
             sender_name=sender.get("name", ""),
+            sender_player_id=sender.get("player_id", ""),
         )
 
     def to_mongo(self) -> Dict:
@@ -30,8 +37,11 @@ class DiaxMessageDTO:
             "id": self.id,
             "conversationId": self.conversationId,
             "text": self.text,
+            "text_value": self.text_value,
             "date": self.date,
             "sender": {
-                "name": self.sender_name
-            }
+                "name": self.sender_name,
+                "player_id": self.sender_player_id,
+            },
+            "version": "v1.0.0"
         }

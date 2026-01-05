@@ -5,8 +5,43 @@ MULTIPLY_REGEX = re.compile(r"(\d+)\s*[x*]\s*(\d+)", re.IGNORECASE)
 # regex do zwykłych liczb
 NUMBER_REGEX = re.compile(r"\b\d+\b")
 
-
 def calculate_text_value(text: str) -> int:
+    if not text:
+        return 0
+
+    s = text.lower()
+
+    # 0️⃣ usuń nawiasy
+    s = re.sub(r'\([^)]*\)', '', s)
+
+    # 1️⃣ JEŚLI JEST "=", bierzemy wynik po "="
+    if "=" in s:
+        after_eq = s.split("=")[-1]
+        nums = re.findall(r'\d+', after_eq)
+        return int(nums[0]) if nums else 0
+
+    total = 0
+
+    # 2️⃣ usuń mapy: b3x, a2b, d3v
+    s = re.sub(r'\b[a-z]+\d+[a-z]?\b', '', s)
+
+    # 3️⃣ normalizacja mnożenia
+    s = s.replace('x', '*')
+
+    # 4️⃣ policz mnożenia
+    for a, b in re.findall(r'(\d+)\s*\*\s*(\d+)', s):
+        total += int(a) * int(b)
+
+    # usuń policzone mnożenia
+    s = re.sub(r'\d+\s*\*\s*\d+', '', s)
+
+    # 5️⃣ dodaj pozostałe liczby (>=10)
+    for num in re.findall(r'\b\d{2,}\b', s):
+        total += int(num)
+
+    return total
+
+def deprecated_calculate_text_value(text: str) -> int:
     """
     Parsuje wartość liczbową z tekstu:
     - 2x90 -> 180

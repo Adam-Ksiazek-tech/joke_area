@@ -4,7 +4,7 @@ from collections import defaultdict
 from typing import Dict
 
 
-def export_diax_grouped_by_sender(collection, output_path: str):
+def skasuj_export_diax_grouped_by_sender(collection, output_path: str):
     today = datetime.now().strftime("%Y-%m-%d")
 
     safe_path = output_path.replace("..", "")
