@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Dict
 
 from helpers.diax_text_parser import calculate_text_value
-
+from helpers.solr_helpers import normalize_sender
 
 @dataclass
 class DiaxMessageDTO:
@@ -44,4 +44,14 @@ class DiaxMessageDTO:
                 "player_id": self.sender_player_id,
             },
             "version": "v1.0.0"
+        }
+
+    def to_solr(self) -> Dict:
+        return {
+            "id": str(self.id),
+            "sender_name": self.sender_name,
+            "sender_name_norm": normalize_sender(self.sender_name),
+            "text": self.text,
+            "text_value": self.text_value,
+            "conversation_id": self.conversationId,
         }

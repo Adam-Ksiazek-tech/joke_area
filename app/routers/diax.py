@@ -1,4 +1,5 @@
 import os
+import requests
 
 from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query
@@ -11,6 +12,9 @@ from helpers.diax_helpers import get_diax_by_sender
 from helpers.diax_helpers import get_diax_messages
 from helpers.diax_importer import import_diax_json
 from helpers.diax_text_parser import calculate_text_value
+from helpers.solr_helpers import normalize_sender
+
+SOLR_URL = os.getenv("SOLR_URL")
 
 router = APIRouter(
     prefix="/diax",
@@ -240,3 +244,104 @@ def export_diax_ranking(
             status_code=500,
             detail=str(e)
         )
+
+@router.post(
+    "/export-json",
+    summary="Eksport rankingu diaxowania jako lista krotek (Python)"
+)
+def export_diax_python(
+    output_file: str = Query(
+        default=f"/data/output/diax_uczestnicy_{datetime.now().strftime('%Y-%m-%d')}.py",
+        description="Ścieżka pliku wynikowego (.py lub .txt)"
+    )
+):
+    try:
+        collection = mongo.db["diax_messages"]
+
+        ranking: dict[str, int] = {}
+
+        for doc in collection.find({}):
+            sender = doc.get("sender", {}).get("name", "Unknown")
+            text = doc.get("text", "")
+
+            value = calculate_text_value(text)
+            ranking[sender] = ranking.get(sender, 0) + value
+
+        # sortowanie malejąco
+        sorted_ranking = sorted(
+            ranking.items(),
+            key=lambda x: x[1],
+            reverse=True
+        )
+
+        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+
+        with open(output_file, "w", encoding="utf-8") as f:
+            f.write("uczestnicy = [\n")
+            for sender, total in sorted_ranking:
+                f.write(f'    ("{sender}", {total}),\n')
+            f.write("]\n")
+
+        return {
+            "status": "ok",
+            "file": output_file,
+            "players": len(sorted_ranking)
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+@router.get("/by-sender-fuzzy")
+def by_sender_fuzzy(sender: str):
+    norm = normalize_sender(sender)
+
+    r = requests.get(
+        f"{SOLR_URL}/select",
+        params={
+            "q": f"sender_name_norm:{norm}~1",
+            "rows": 50,
+            "sort": "text_value desc"
+        }
+    )
+
+    data = r.json()["response"]
+
+    return {
+        "query": sender,
+        "normalized": norm,
+        "count": data["numFound"],
+        "messages": data["docs"]
+    }
+
+def normalize_sender(sender: str) -> str:
+    # Twoja funkcja normalizująca nazwy nadawców
+    return sender.lower().replace(" ", "_")
+
+@router.get("/search")
+def search_general(q: str, rows: int = 50):
+    if q.isdigit():
+        numeric_query = f"id:{q} OR conversation_id:{q} OR text_value:{q}"
+    else:
+        numeric_query = ""
+    
+    # dla tekstu
+    text_query = f"sender_name_norm:{normalize_sender(q)}~1 OR text:{q}~1"
+
+    # łączymy
+    solr_query = " OR ".join(filter(None, [numeric_query, text_query]))
+
+    r = requests.get(f"{SOLR_URL}/select", params={"q": solr_query, "rows": rows})
+
+    j = r.json()
+    if "response" not in j:
+        return {"error": j.get("error", "Unknown Solr error"), "status_code": r.status_code}
+
+    data = j["response"]
+    return {
+        "query": q,
+        "count": data["numFound"],
+        "messages": data["docs"]
+    }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<schema name="diax" version="1.6">
+
+  <!-- FIELD TYPES -->
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="text_general" class="solr.TextField" positionIncrementGap="100">
+    <analyzer type="index">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+    </analyzer>
+    <analyzer type="query">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <fieldType name="pint" class="solr.IntPointField" docValues="true"/>
+
+  <!-- UNIQUE KEY -->
+  <uniqueKey>id</uniqueKey>
+
+  <!-- FIELDS -->
+  <field name="id" type="string" indexed="true" stored="true"/>
+  <field name="conversation_id" type="pint" indexed="true" stored="true"/>
+  <field name="sender_name" type="text_general" indexed="true" stored="true"/>
+  <field name="sender_name_norm" type="string" indexed="true" stored="true"/>
+  <field name="text" type="text_general" indexed="true" stored="true"/>
+  <field name="text_value" type="pint" indexed="true" stored="true"/>
+  <field name="date" type="string" indexed="false" stored="true"/>
+
+</schema>
