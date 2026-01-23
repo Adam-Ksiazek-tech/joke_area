@@ -127,23 +127,6 @@ def clear_diax_messages():
             detail=str(e)
         )
 
-# @router.post(
-#     "/export-by-sender",
-#     summary="Eksport unikalnych tekstów pogrupowanych po sender.name"
-# )
-# def export_diax(
-#     output_path: str = Query(
-#         "/data/output/diax_{date}.txt",
-#         description="Ścieżka pliku. {date} zostanie zastąpione dzisiejszą datą",
-#         example="/data/output/diax_2025-01-05.txt"
-#     )
-# ):
-#     result = export_diax_grouped_by_sender(
-#         mongo.db["diax_messages"],
-#         output_path=output_path
-#     )
-#     return result
-
 @router.post("/export-sum", summary="Eksport wiadomości Diax z sumą wartości do pliku")
 def export_diax_sums(
     output_file: str = Query(

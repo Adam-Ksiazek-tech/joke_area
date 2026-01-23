@@ -3,6 +3,7 @@ from typing import Dict
 
 from helpers.diax_text_parser import calculate_text_value
 from helpers.solr_helpers import normalize_sender
+from helpers.diax_date_helper import DiaxDateParser
 
 @dataclass
 class DiaxMessageDTO:
@@ -10,7 +11,13 @@ class DiaxMessageDTO:
     conversationId: int
     text: str
     text_value: int
-    date: str
+
+     # DATE
+    date_raw: str
+    date_beauty: str
+    date_iso: str
+
+    # SENDER    
     sender_name: str
     sender_player_id: str
 
@@ -18,13 +25,19 @@ class DiaxMessageDTO:
     def from_dict(data: Dict) -> "DiaxMessageDTO":
         sender = data.get("sender", {})
         text = data.get("text", "")
+        raw_date = data.get("date", "")
+        date_parser = DiaxDateParser(raw_date).parse()
 
         return DiaxMessageDTO(
             id=data["id"],
             conversationId=data["conversationId"],
             text=text,
-            text_value=calculate_text_value(text),
-            date=data.get("date", ""),
+            text_value=calculate_text_value(text),            
+            
+            date_raw=date_parser.date_raw,
+            date_beauty=date_parser.date_beauty,
+            date_iso=date_parser.date_iso,
+
             sender_name=sender.get("name", ""),
             sender_player_id=sender.get("player_id", ""),
         )
@@ -38,12 +51,15 @@ class DiaxMessageDTO:
             "conversationId": self.conversationId,
             "text": self.text,
             "text_value": self.text_value,
-            "date": self.date,
+
+            "date_raw": self.date_raw,
+            "date_beauty": self.date_beauty,
+            "date_iso": self.date_iso,
+
             "sender": {
                 "name": self.sender_name,
                 "player_id": self.sender_player_id,
-            },
-            "version": "v1.0.0"
+            }            
         }
 
     def to_solr(self) -> Dict:
