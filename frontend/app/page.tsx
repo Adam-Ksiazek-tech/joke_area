@@ -64,11 +64,3 @@ export default function Home() {
   );
 }
 
-export default function Page1() {
-  return (
-    <div>
-      <h1 className="text-2xl font-bold mb-2">Strona 1</h1>
-      <p>To jest zawartość strony 1.</p>
-    </div>
-  );
-}

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from routers.jokes import router as jokes_router
 from routers.diax import router as diax_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     openapi_tags=[        
@@ -17,3 +18,15 @@ app = FastAPI(
 
 app.include_router(jokes_router)
 app.include_router(diax_router)
+
+origins = [
+    "http://joke_frontend:3002",
+    "http://localhost:3002",
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,      # skąd requesty są dozwolone
+    allow_credentials=True,
+    allow_methods=["*"],        # GET, POST itd.
+    allow_headers=["*"],        # nagłówki
+)
