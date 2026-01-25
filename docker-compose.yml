@@ -5,7 +5,7 @@ services:
     container_name: joke_mongodb
     restart: always
     env_file:
-      - .env
+      - ./backend/.env
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
@@ -16,15 +16,15 @@ services:
       - mongo_data:/data/db
 
   joke_app:
-    build: ./app
+    build: ./backend
     container_name: joke_app
     depends_on:
       - joke_mongodb
     volumes:
-      - ./app:/app
-      - ./data:/data
+      - ./backend/app:/app
+      - ./backend/data:/data      
     env_file:
-      - .env
+      - ./backend/.env
     ports:
       - "8000:8000"
 
@@ -35,7 +35,7 @@ services:
     ports:
       - "8082:8081"
     env_file:
-      - .env
+      - ./backend/.env
     environment:
       ME_CONFIG_MONGODB_URL: ${MONGO_URI}
       ME_CONFIG_MONGODB_ENABLE_ADMIN: "true"
@@ -49,6 +49,19 @@ services:
       - "8983:8983"
     volumes:
       - ./solr:/var/solr/data
+
+  joke_frontend:
+    build: ./frontend
+    container_name: joke_frontend
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./frontend:/app          # kod widoczny na hoście i w kontenerze
+      - /app/node_modules        # node_modules wewnątrz kontenera
+    env_file:
+      - ./frontend/.env.local
+    depends_on:
+      - joke_app
 
 volumes:
   mongo_data:

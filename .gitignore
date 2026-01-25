@@ -12,6 +12,15 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+
 # Build
 dist/
 build/
@@ -19,18 +28,23 @@ out/
 
 # Environment
 .env
-.env.*
-*.local
+.env.local
+.env.production
+.env.development
 
 # Logs
 logs/
 *.log
 *.log.*
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
 # OS system files
 .DS_Store
 Thumbs.db
 
+# Backend
 # Temporary files
 *.tmp
 *.temp
@@ -38,3 +52,9 @@ __pycache__/
 __init__.py
 *.pyc
 data/data.json
+.env
+
+# Frontend
+# next
+.next/
+out/
