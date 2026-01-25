@@ -24,7 +24,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <header className="bg-gray-100 p-4 flex gap-4">
-          <Link href="/" className="font-bold hover:underline">Home</Link>
+          <Link href="/" className="font-bold hover:underline">Home</Link>          
+          <Link href="/diax-import-json" className="font-bold hover:underline">Import JSON</Link>
           <Link href="/diax-messages" className="font-bold hover:underline">Diax Messages</Link>
         </header>
         <main className="p-4">
