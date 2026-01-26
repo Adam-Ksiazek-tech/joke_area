@@ -1,5 +1,7 @@
 from typing import List, Dict, Optional
 import re
+from datetime import datetime
+
 
 def get_diax_messages(
     collection,
@@ -40,3 +42,38 @@ def get_diax_by_sender(
     )
 
     return list(cursor)
+
+
+
+
+def patch_diax_message_text_value(
+    collection,
+    message_id: int,
+    text_value: int
+) -> dict:
+    # WALIDACJA DOMENOWA
+    if text_value < 0 or text_value > 1000:
+        raise ValueError("text_value must be between 0 and 1000")
+
+    doc = collection.find_one({"id": message_id})
+    if not doc:
+        raise ValueError(f"Message with id={message_id} not found")
+
+    result = collection.update_one(
+        {"id": message_id},
+        {
+            "$set": {
+                "text_value": text_value,
+                "text_value_manual": True,
+                "text_value_updated_at": datetime.utcnow()
+            }
+        }
+    )
+
+    return {
+        "status": "ok",
+        "id": message_id,
+        "text_value": text_value,
+        "manual": True,
+        "modified": result.modified_count == 1
+    }

@@ -12,7 +12,12 @@ from helpers.diax_helpers import get_diax_by_sender
 from helpers.diax_helpers import get_diax_messages
 from helpers.diax_importer import import_diax_json
 from helpers.diax_text_parser import calculate_text_value
+from helpers.diax_helpers import patch_diax_message_text_value
+
 from helpers.solr_helpers import normalize_sender
+
+from fastapi import Path, Body
+
 
 SOLR_URL = os.getenv("SOLR_URL")
 
@@ -328,3 +333,26 @@ def search_general(q: str, rows: int = 50):
         "count": data["numFound"],
         "messages": data["docs"]
     }
+
+
+@router.patch(
+    "/messages/{id}",
+    summary="Ręczna korekta text_value wiadomości Diax."
+)
+def patch_diax_message(
+    id: int = Path(..., description="ID wiadomości Diax"),
+    text_value: int = Body(..., embed=True, description="Nowa wartość text_value")
+):
+    try:
+        result = patch_diax_message_text_value(
+            collection=mongo.db["diax_messages"],
+            message_id=id,
+            text_value=text_value
+        )
+        return result
+
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
