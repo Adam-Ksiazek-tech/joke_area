@@ -2,13 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { Table, Spin } from "antd";
+import type { ColumnsType } from "antd/es/table";
+
 import { Message, MessagesResponse } from "@/types/diax";
+
+import { EditableCell } from "@/components/EditableCell";
 
 export default function DiaxMessages() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
+
+
+  const handleCellSave = (record: Message, newValue: number) => {
+    setLoading(true);
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === record.id
+          ? { ...msg, text_value: newValue }
+          : msg
+      )
+    );
+    setLoading(false);
+  };
 
   const fetchMessages = async () => {
       setLoading(true);
@@ -31,10 +48,23 @@ export default function DiaxMessages() {
     fetchMessages();
   }, [offset, limit]);
 
-  const columns = [
+  const columns: ColumnsType<Message> = [
     { title: "ID", dataIndex: "id", key: "id" },
     { title: "Text", dataIndex: "text", key: "text" },
-    { title: "Value", dataIndex: "text_value", key: "text_value" },
+    { 
+      title: "Value", 
+      dataIndex: "text_value", 
+      key: "text_value",
+      render: (value: number, record: Message) => (
+        <EditableCell<Message>
+          value={value}
+          record={record}
+          dataIndex="text_value"
+          type="number"
+          onSave={handleCellSave}
+        />
+      ),
+    },
     { title: "Date", dataIndex: "date_beauty", key: "date_beauty" },
     { title: "Sender", dataIndex: ["sender", "name"], key: "sender_name" },
   ];

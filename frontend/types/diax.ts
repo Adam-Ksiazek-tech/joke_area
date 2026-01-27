@@ -12,11 +12,19 @@ export interface Message {
   date_beauty: string;
   date_iso: string;
   sender: Sender;
+  text_value_manual: boolean;
+  text_value_updated_at: Date;
 }
 
 export interface MessagesResponse {
   count: number;
   offset: number;
   limit: number;
+  messages: Message[];
+}
+
+export interface MessageBySender {
+  query: string;
+  count: Int;
   messages: Message[];
 }
