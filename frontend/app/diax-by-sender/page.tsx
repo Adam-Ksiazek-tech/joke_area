@@ -108,7 +108,13 @@ export default function DiaxBySender() {
             <h1 className="text-2xl font-bold mb-4">Diax By Sender</h1>
             <div className="flex gap-2 items-end mb-4"></div>
             <Form>
-                <Form.Item label="Sender" name="sender">
+                <Form.Item label="Sender" name="sender"
+                    rules={
+                        [{
+                            required: true, message: 'Pole Sender jest polem wymaganym!'
+                        }]
+                    }
+                >
                     <Input placeholder="Sender" 
                         value={sender}
                         onChange={(e) => setSender(e.target.value)}
