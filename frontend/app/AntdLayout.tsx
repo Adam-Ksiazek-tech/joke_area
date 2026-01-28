@@ -1,0 +1,36 @@
+"use client";
+
+import { Layout, Menu } from "antd";
+import Link from "next/link";
+import styles from "./menu.module.css";
+const { Header, Content } = Layout;
+
+export default function AntdLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Layout className="min-h-screen">
+      <Header className="flex items-center bg-white shadow px-6">
+        <div className="font-bold text-lg mr-8">Front Joke</div>
+
+        <Menu
+          mode="horizontal"
+          className={`${styles.menu} flex-1 border-none`}
+          items={[
+            { key: "home", label: <Link href="/">Home</Link> },
+            { key: "import", label: <Link href="/diax-import-json">Import JSON</Link> },
+            { key: "messages", label: <Link href="/diax-messages">Diax Messages</Link> },
+            { key: "sender", label: <Link href="/diax-by-sender">By Sender</Link> },
+          ]}
+        />
+      </Header>
+
+      <Content className="p-6">
+        {children}
+      </Content>
+      
+    </Layout>
+  );
+}

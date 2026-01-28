@@ -7,6 +7,7 @@ import type { ColumnsType } from "antd/es/table";
 import { Message, MessagesResponse } from "@/types/diax";
 
 import { EditableCell } from "@/components/EditableCell";
+import Clock from "@/components/Clock";
 
 export default function DiaxMessages() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -107,8 +108,10 @@ export default function DiaxMessages() {
             disabled={loading}
           >
             Refresh
-          </button>
+          </button>          
         </div>
+        <Clock mode="red"/>
+        {/* <Clock mode="blue"/> */}
       </div>
     {loading ? (
       <Spin size="large" />
