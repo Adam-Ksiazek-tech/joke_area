@@ -70,6 +70,13 @@ def list_diax_messages(
     offset: int = Query(0, ge=0),
 ):
     try:
+        query = {}
+        if sender_name:
+            query["sender.name"] = sender_name
+        # 1️⃣ policz wszystkie pasujące dokumenty
+        total_count = mongo.db["diax_messages"].count_documents(query)
+
+        # 2️⃣ pobierz tylko stronę (limit/offset)
         messages = get_diax_messages(
             mongo.db["diax_messages"],
             sender_name=sender_name,
@@ -78,7 +85,7 @@ def list_diax_messages(
         )
 
         return {
-            "count": len(messages),
+            "count": total_count,
             "offset": offset,
             "limit": limit,
             "messages": messages,

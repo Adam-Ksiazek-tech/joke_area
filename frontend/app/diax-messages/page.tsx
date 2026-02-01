@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Table, Spin } from "antd";
 import type { ColumnsType } from "antd/es/table";
 
@@ -9,12 +9,16 @@ import { Message, MessagesResponse } from "@/types/diax";
 import { EditableCell } from "@/components/EditableCell";
 import Clock from "@/components/Clock";
 
+
+
 export default function DiaxMessages() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [limit, setLimit] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [total, setTotal] = useState(0);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const handleCellSave = async (record: Message, newValue: number) => {
     
@@ -62,25 +66,42 @@ export default function DiaxMessages() {
   };
 
   const fetchMessages = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/diax/messages?limit=${limit}&offset=${offset}`
-        );
-        if (!res.ok) throw new Error("Błąd pobierania danych");
-        const data = await res.json();
-        
-        setMessages(data.messages);
-      } catch (err) {
+    // ❗ anuluj poprzedni request
+    abortControllerRef.current?.abort();
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    setLoading(true);
+    try {
+      const offset = (currentPage - 1) * pageSize;
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/diax/messages?limit=${pageSize}&offset=${offset}`,
+        { signal: controller.signal }
+      );
+
+      if (!res.ok) throw new Error("Fetch failed");
+
+      const data: MessagesResponse = await res.json();
+
+      setMessages(data.messages);
+      setTotal(data.count);
+    } catch (err: any) {
+      if (err.name !== "AbortError") {
         console.error(err);
-      } finally {
-        setLoading(false);
       }
-    };
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchMessages();
-  }, [offset, limit]);
+    return () => {
+      abortControllerRef.current?.abort();
+    }
+  }, [currentPage, pageSize]);
 
   const columns: ColumnsType<Message> = [
     { title: "ID", dataIndex: "id", key: "id" },
@@ -107,34 +128,8 @@ export default function DiaxMessages() {
     <div className="p-4">
       <h1 className="text-2xl font-bold mb-4">List Diax Message</h1>
       <div className="flex gap-2 items-end mb-4">
-        {/* tutaj inputy */}
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="offset"
-            className="text-sm font-medium text-gray-700"
-          >
-            Offset
-          </label>
-          <input
-            type="number"
-            value={offset}
-            onChange={(e) => setOffset(Number(e.target.value))}
-            className="border px-2 py-1 h-9"
-            placeholder="Offset"
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="limit" className="text-sm font-md text-gray-700">Limit</label>
-          <input
-            type="number"
-            value={limit}
-            onChange={(e) => setLimit(Number(e.target.value))}
-            className="border px-2 py-1 h-9"
-            placeholder="Limit"
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="limit" className="text-sm invisible">placeholder</label>
+        
+        <div className="flex flex-col gap-1">          
           <button
             onClick={fetchMessages}
             className="h-9 bg-blue-500 text-white px-4 rounded-md disabled:opacity-50"
@@ -146,24 +141,28 @@ export default function DiaxMessages() {
         <Clock mode="red"/>
         {/* <Clock mode="blue"/> */}
       </div>
-    {loading ? (
-      <Spin size="large" />
-    ) : (
       <Table
-        dataSource={messages.map((msg) => ({ ...msg, key: msg.id }))}
+        rowKey="id"
+        dataSource={messages}
         columns={columns}
+        loading={loading}
         pagination={{
-        current: Math.floor(offset / limit) + 1, // obliczamy aktualną stronę
-        pageSize: limit,
-        showSizeChanger: true, // pozwala użytkownikowi zmienić ilość elementów / page
-        pageSizeOptions: ["5", "10", "20", "50"], // opcje do wyboru
-        onChange: (page, pageSize) => {
-          setOffset((page - 1) * pageSize);
-          setLimit(pageSize);
-        },
-      }}
+          current: currentPage,
+          pageSize,
+          total,
+          showSizeChanger: true,
+          pageSizeOptions: ["5", "10", "20", "50"],
+          onChange: (page, size) => {
+            if (size !== pageSize) {
+              setCurrentPage(1);
+              setPageSize(size);
+            } else {
+              setCurrentPage(page);
+            }
+          },
+        }}
       />
-    )}
+    
     </div>
   );
 }
