@@ -1,5 +1,7 @@
 "use client";
 
+import { ExportRankingFormValues, DiaxExportRankingResponse }  from "@/types/exportRanking"
+
 import { useState } from "react";
 import { Form, Row, Col, Input, Button, Typography, message } from "antd";
 import { Divider, Descriptions, Tag, Collapse } from "antd";
@@ -10,12 +12,12 @@ const { Title, Paragraph, Text } = Typography;
 export default function DiaxExportRanking() {
 
     const [loading, setLoading] = useState(false);
-    const [response, setResponse] = useState<any>(null);
+    const [response, setResponse] = useState<DiaxExportRankingResponse | null> (null);
 
     const today = new Date().toISOString().slice(0,10);
     const defaultRankingPath = `/data/output/diax_ranking_${today}.txt`;
     
-    const onExport = async(values: { file_path: string}) => {
+    const onExport = async(values: ExportRankingFormValues) => {
         setLoading(true);
         
         try {
@@ -37,7 +39,7 @@ export default function DiaxExportRanking() {
 
             message.success("Ranking exported successfully.");
             
-            const data = await response.json();
+            const data: DiaxExportRankingResponse  = await response.json();
             setResponse(data);
 
 
@@ -101,7 +103,9 @@ export default function DiaxExportRanking() {
                         column={1}
                     >
                         <Descriptions.Item label="Status">
-                            <Tag color="green">{response.status}</Tag>
+                            <Tag color={response.status === "ok" ? "green" : "red"}>
+                                {response.status}
+                            </Tag>
                         </Descriptions.Item>
 
                         <Descriptions.Item label="Output file">
