@@ -1,86 +1,112 @@
 "use client";
 
 import { useState } from "react";
-import { Form, Input, Button, Row, Col, message } from "antd";
+import {
+    Form,
+    Input,
+    Button,
+    Row,
+    Col,
+    message,
+    Typography,
+    Divider,
+} from "antd";
 
+const { Title, Text, Paragraph } = Typography;
 
 export default function DiaxImportJson() {
-    const file_path = './data/input/diax_data.json'
-    
     const [loading, setLoading] = useState(false);
-
+    const [response, setResponse] = useState<any>(null);
 
     const onFinish = async (values: { file_path: string }) => {
         setLoading(true);
-        
-        console.log({
-            a1: '*******',
-            values,
-        })
+        setResponse(null);
 
         try {
             const res = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/diax/import-json`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ file_path: values.file_path }),
-            });
+                `${process.env.NEXT_PUBLIC_API_URL}/diax/import-json`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ file_path: values.file_path }),
+                }
+            );
 
-            if (!res.ok) throw new Error(`Server error: ${res.status}`);
+            if (!res.ok) {
+                throw new Error(`Server error: ${res.status}`);
+            }
 
             const data = await res.json();
+
+            setResponse(data);
             message.success("Import successful!");
-            console.log("Response:", data);
-            } catch (err: any) {
-            console.error(err);
+        } catch (err: any) {
             message.error(`Error: ${err.message}`);
-            } finally {
+        } finally {
             setLoading(false);
-            }
-        };
+        }
+    };
 
     return (
-        <main className="">
-            <h1 className="font-bold text-2xl">Diax Import JSON</h1>
+        <main style={{ padding: 24 }}>
+            {/* TYPOGRAPHY TITLE */}
+            <Title level={3}>Diax Import JSON</Title>
 
             <Form
                 layout="vertical"
                 initialValues={{ file_path: "./data/input/diax_data.json" }}
-                onFinish={onFinish}                
+                onFinish={onFinish}
             >
-                <Row className="p-4" gutter={16} align="bottom" justify="center"> 
-                    <Col style={{ width: "60vw" }}>
+                <Row gutter={16} align="bottom">
+                    <Col span={16}>
                         <Form.Item
                             label="File Path"
                             name="file_path"
-                            rules={[{ required: true, message: "File path is required" }]}
-                            >
-                            <Input />
-                            </Form.Item>
-                    </Col>
-                    <Col style={{ width: "20vw" }}>
-                        <Form.Item 
-                            label={null}
-                            colon={false}
-                            className="no-max-width"
+                            rules={[{ required: true }]}
                         >
-                            <div className="min-w-[60px]">
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={loading}
-                                    className="w-full"
-                                >
-                                    Execute
-                                </Button>
-                            </div>
-                            
-                            </Form.Item>
+                            <Input />
+                        </Form.Item>
+                    </Col>
+
+                    <Col span={8}>
+                        <Form.Item label=" " colon={false}>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={loading}
+                                block
+                            >
+                                Execute
+                            </Button>    
+                        </Form.Item>
+                        
                     </Col>
                 </Row>
             </Form>
+
+            {/* RESPONSE SECTION */}
+            {response && (
+                <>
+                    <Divider />
+
+                    <Title level={4}>Response from API</Title>
+
+                    <Paragraph>
+                        <Text strong>Status:</Text>{" "}
+                        <Text type="success">OK</Text>
+                    </Paragraph>
+
+                    <Paragraph>
+                        <Text strong>Raw response:</Text>
+                    </Paragraph>
+
+                    <Paragraph code>
+                        {JSON.stringify(response, null, 2)}
+                    </Paragraph>
+                </>
+            )}
         </main>
     );
 }

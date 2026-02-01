@@ -28,3 +28,12 @@ export interface MessageBySender {
   count: Int;
   messages: Message[];
 }
+
+
+export interface EditableCellProps<T> {
+  value: any;
+  record: T;
+  dataIndex: keyof T;
+  onSave: (record: T, newValue: any) => void;
+  type?: "number" | "text";
+}

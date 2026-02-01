@@ -20,6 +20,7 @@ export default function AntdLayout({
           className={`${styles.menu} flex-1 border-none`}
           items={[
             { key: "home", label: <Link href="/">Home</Link> },
+            { key: "delete", label: <Link href="/diax-clear-messages">Clear messages</Link> },
             { key: "import", label: <Link href="/diax-import-json">Import JSON</Link> },
             { key: "messages", label: <Link href="/diax-messages">Diax Messages</Link> },
             { key: "sender", label: <Link href="/diax-by-sender">By Sender</Link> },

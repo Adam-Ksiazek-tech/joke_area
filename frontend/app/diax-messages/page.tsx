@@ -16,8 +16,11 @@ export default function DiaxMessages() {
   const [limit, setLimit] = useState(10);
 
 
-  const handleCellSave = (record: Message, newValue: number) => {
-    setLoading(true);
+  const handleCellSave = async (record: Message, newValue: number) => {
+    
+    const oldValue = record.text_value;
+
+    // 1️⃣ optimistic update
     setMessages((prev) =>
       prev.map((msg) =>
         msg.id === record.id
@@ -25,7 +28,37 @@ export default function DiaxMessages() {
           : msg
       )
     );
-    setLoading(false);
+
+    try {
+      // 2️⃣ PATCH do API
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/diax/messages/${record.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            text_value: newValue,
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("PATCH failed");
+      }
+    } catch (error) {
+      console.error(error);
+
+      // 3️⃣ rollback jeśli błąd
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === record.id
+            ? { ...msg, text_value: oldValue }
+            : msg
+        )
+      );
+    }
   };
 
   const fetchMessages = async () => {

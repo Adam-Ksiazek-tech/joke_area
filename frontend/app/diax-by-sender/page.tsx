@@ -5,6 +5,7 @@ import { Form, Input, Button, Row, Col, message } from "antd";
 import { Table, Spin } from "antd";
 
 import { Message, MessageBySender } from "@/types/diax";
+import SumValue from "@/components/SumValue";
 
 export default function DiaxBySender() {
     const [sender, setSender] = useState("");
@@ -120,6 +121,7 @@ export default function DiaxBySender() {
                         onChange={(e) => setSender(e.target.value)}
                     ></Input>
                 </Form.Item>
+                <SumValue messages={messages} />
             </Form>
             <div className="flex gap-2 items-end mb-4"></div>
             <Table

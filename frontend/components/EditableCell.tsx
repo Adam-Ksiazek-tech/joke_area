@@ -3,14 +3,7 @@
 import { useState } from "react";
 import { InputNumber, Input } from "antd";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
-
-interface EditableCellProps<T> {
-  value: any;
-  record: T;
-  dataIndex: keyof T;
-  onSave: (record: T, newValue: any) => void;
-  type?: "number" | "text";
-}
+import { EditableCellProps } from "@/types/diax"
 
 export function EditableCell<T>({
   value,
