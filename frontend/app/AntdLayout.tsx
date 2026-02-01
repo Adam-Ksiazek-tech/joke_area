@@ -3,7 +3,11 @@
 import { Layout, Menu } from "antd";
 import Link from "next/link";
 import styles from "./menu.module.css";
+
+import TopWidget from "@/components/TopWidget";
+
 const { Header, Content } = Layout;
+
 
 export default function AntdLayout({
   children,
@@ -29,7 +33,17 @@ export default function AntdLayout({
           ]}
         />
       </Header>
-
+      
+      {/* 🔹 DASHBOARD STRIP */}
+      <div className="bg-gray-50 px-6 py-4 border-b">
+        <div className="flex gap-4">
+          <TopWidget
+            apiUrl={`${process.env.NEXT_PUBLIC_API_URL}/diax/top`}
+            defaultLimit={3}
+          />
+        </div>
+      </div>
+      
       <Content className="p-6">
         {children}
       </Content>

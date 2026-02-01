@@ -8,16 +8,15 @@ from pymongo import ASCENDING
 
 from services.mongo_service import MongoService
 from helpers.diax_helpers import get_diax_by_sender
-# from helpers.diax_exporter import export_diax_grouped_by_sender
 from helpers.diax_helpers import get_diax_messages
+from helpers.diax_top_helpers import get_diax_top
+
 from helpers.diax_importer import import_diax_json
 from helpers.diax_text_parser import calculate_text_value
 from helpers.diax_helpers import patch_diax_message_text_value
-
 from helpers.solr_helpers import normalize_sender
-
 from fastapi import Path, Body
-
+from typing import List, Dict
 
 SOLR_URL = os.getenv("SOLR_URL")
 
@@ -360,6 +359,34 @@ def patch_diax_message(
 
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+@router.get(
+    "/top",
+    summary="Ranking nadawców Diax (Top N)"
+)
+def diax_top(
+    limit: int = Query(
+        3,
+        ge=1,
+        le=20,
+        description="Ilość pozycji w rankingu (np. 3, 5)"
+    )
+):
+    try:
+        top = get_diax_top(
+            mongo.db["diax_messages"],
+            limit=limit
+        )
+
+        return {
+            "status": "ok",
+            "limit": limit,
+            "count": len(top),
+            "top": top
+        }
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
