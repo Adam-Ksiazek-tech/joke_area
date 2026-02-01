@@ -25,7 +25,7 @@ export interface MessagesResponse {
 
 export interface MessageBySender {
   query: string;
-  count: Int;
+  count: number;
   messages: Message[];
 }
 
@@ -37,3 +37,4 @@ export interface EditableCellProps<T> {
   onSave: (record: T, newValue: any) => void;
   type?: "number" | "text";
 }
+
