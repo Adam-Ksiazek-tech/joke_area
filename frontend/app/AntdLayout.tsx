@@ -24,6 +24,8 @@ export default function AntdLayout({
             { key: "import", label: <Link href="/diax-import-json">Import JSON</Link> },
             { key: "messages", label: <Link href="/diax-messages">Diax Messages</Link> },
             { key: "sender", label: <Link href="/diax-by-sender">By Sender</Link> },
+            { key: "export-ranking", label: <Link href="/diax-export-ranking">Generate Ranking</Link> },
+            { key: "export-json", label: <Link href="/diax-export-json">Generate JSON</Link> },
           ]}
         />
       </Header>
