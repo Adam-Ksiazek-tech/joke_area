@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Form, Input, Button, Row, Col, message } from "antd";
-import { Table, Spin } from "antd";
+import { Form, Input, Table } from "antd";
+import type { ColumnsType } from "antd/es/table";
 
 import { Message, MessageBySender } from "@/types/diax";
 import SumValue from "@/components/SumValue";
@@ -11,21 +11,6 @@ export default function DiaxBySender() {
     const [sender, setSender] = useState("");
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(false);
-
-    const data = [
-        {
-            key: '1',
-            name: 'Name 1',
-            age: 10,
-            address: 'adress 1',
-        },
-        {
-            key: '2',
-            name: 'Name 2',
-            age: 12,
-            address: 'adress 2',
-        }
-    ]
 
     const fetchMessages = async (senderValue: string, signal?: AbortSignal) => {
         if (!senderValue) {
@@ -69,12 +54,12 @@ export default function DiaxBySender() {
         };
     }, [sender]);
 
-    const columns = [
+    const columns: ColumnsType<Message>= [
     {
         title: 'Sender',
-        dataIndex: ['sender', 'name'], // jeśli Sender ma np. pole name
+        dataIndex: ['sender', 'name'],
         key: 'sender',
-        render: (name, record) => (
+        render: (name: string, record: Message) => (
             <a onClick={() => console.log('Kliknięto rekord:', record)}>
                 {name}
             </a>

@@ -5,15 +5,15 @@ import { InputNumber, Input } from "antd";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { EditableCellProps } from "@/types/diax"
 
-export function EditableCell<T>({
+export function EditableCell<T, V>({
   value,
   record,
   dataIndex,
   onSave,
   type = "text",
-}: EditableCellProps<T>) {
+}: EditableCellProps<T, V>) {
   const [editing, setEditing] = useState(false);
-  const [localValue, setLocalValue] = useState(value);
+  const [localValue, setLocalValue] = useState<V>(value);
 
   const startEdit = () => {
     setLocalValue(value);
@@ -36,7 +36,7 @@ export function EditableCell<T>({
         onClick={startEdit}
         className="cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
       >
-        {value}
+        {String(value)}
       </div>
     );
   }
@@ -45,14 +45,14 @@ export function EditableCell<T>({
     <div className="flex items-center gap-2">
       {type === "number" ? (
         <InputNumber
-          value={localValue}
-          onChange={(v) => setLocalValue(v)}
+          value={localValue as number}
+          onChange={(v) => setLocalValue(v as V)}
           size="small"
         />
       ) : (
         <Input
-          value={localValue}
-          onChange={(e) => setLocalValue(e.target.value)}
+          value={String(localValue)}
+          onChange={(e) => setLocalValue(e.target.value as V)}
           size="small"
         />
       )}

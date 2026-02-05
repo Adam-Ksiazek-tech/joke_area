@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import styles from "./clock.module.css";
 import clsx from "clsx";
 
+type ClockMode = "red" | "blue";
+
 const MODE_CLASS: Record<ClockMode, string> = {
   red: styles.red,
   blue: styles.blue,
 } as const;
-
-type ClockMode = keyof typeof MODE_CLASS;
 
 type ClockProps = {
   mode?: ClockMode;

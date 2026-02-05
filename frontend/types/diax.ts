@@ -30,11 +30,11 @@ export interface MessageBySender {
 }
 
 
-export interface EditableCellProps<T> {
-  value: any;
+export interface EditableCellProps<T, V = T[keyof T]> {
+  value: V;
   record: T;
   dataIndex: keyof T;
-  onSave: (record: T, newValue: any) => void;
+  onSave: (record: T, newValue: V) => void;
   type?: "number" | "text";
 }
 

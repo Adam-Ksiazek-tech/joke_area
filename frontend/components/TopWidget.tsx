@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card, List, Spin, Typography, Statistic, Select } from "antd";
-import type { DiaxTopItem, DiaxTopResponse } from "@/types/diax";
+import type { DiaxTopItem, DiaxTopResponse } from "@/types/widgetTop";
 
 const { Title, Text } = Typography;
 

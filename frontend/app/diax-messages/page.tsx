@@ -111,7 +111,7 @@ export default function DiaxMessages() {
       dataIndex: "text_value", 
       key: "text_value",
       render: (value: number, record: Message) => (
-        <EditableCell<Message>
+        <EditableCell<Message, number>
           value={value}
           record={record}
           dataIndex="text_value"

@@ -8,4 +8,9 @@ RUN npm install
 COPY . .
 
 EXPOSE 3000
+
+# uruchomienie produkcji
+# CMD ["npm", "run", "start"]
+
+# uruchomienie dev
 CMD ["npm", "run", "dev"]
