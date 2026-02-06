@@ -5,6 +5,8 @@ import { Flex, Space, Col, Row, Card, List, Spin, Typography, Statistic, Select 
 import type { DiaxTopItem, DiaxTopResponse } from "@/types/widgetTop";
 import { FaMedal, FaTrophy, FaGem } from "react-icons/fa";
 
+import styles from './TopWidgetHorizontal.module.css';
+
 const { Title, Text } = Typography;
 
 const rankIcon = (rank: number) => {
@@ -73,7 +75,11 @@ export default function TopWidgetHorizontal({
         style={{ overflowX: "auto", paddingBottom: 4 }}
       >
         {items.map((item) => (
-          <Card key={item.rank} size="small" className="h-[12vh] w-[140px]">
+          <Card key={item.rank} size="small" 
+            data-card="1"
+            className={`${styles.horizontalList}`}
+            
+          >
             <Space direction="vertical" className="h-full flex ">
               {/* Rank + sender */}
               <Space align="center">

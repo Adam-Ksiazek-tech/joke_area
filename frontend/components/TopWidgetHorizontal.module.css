@@ -1,3 +1,7 @@
-.statistic-suffix svg {
-  vertical-align: middle;
+
+.horizontalList :global(.ant-card-body) {
+    
+    border: 2px solid #ccc;
+    border-radius: 14px;
+    padding: 11px;
 }
