@@ -5,9 +5,11 @@ import Link from "next/link";
 import styles from "./menu.module.css";
 
 import TopWidget from "@/components/TopWidget";
+import TopWidgetHorizontal from "@/components/TopWidgetHorizontal";
 
 const { Header, Content } = Layout;
 
+const disabledWidget = true;
 
 export default function AntdLayout({
   children,
@@ -37,7 +39,15 @@ export default function AntdLayout({
       {/* 🔹 DASHBOARD STRIP */}
       <div className="bg-gray-50 px-6 py-4 border-b">
         <div className="flex gap-4">
-          <TopWidget
+          {!disabledWidget &&
+            <TopWidget            
+              apiUrl={`${process.env.NEXT_PUBLIC_API_URL}/diax/top`}
+              defaultLimit={3}
+            />
+          }
+        </div>
+        <div className="flex gap-4">
+          <TopWidgetHorizontal
             apiUrl={`${process.env.NEXT_PUBLIC_API_URL}/diax/top`}
             defaultLimit={3}
           />
