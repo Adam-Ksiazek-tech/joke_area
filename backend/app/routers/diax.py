@@ -18,6 +18,9 @@ from helpers.solr_helpers import normalize_sender
 from fastapi import Path, Body
 from typing import List, Dict
 
+from helpers.diax_ranking_calculator import DiaxRankingCalculator
+
+
 SOLR_URL = os.getenv("SOLR_URL")
 
 router = APIRouter(
@@ -185,10 +188,10 @@ def export_diax_sums(
         raise HTTPException(status_code=500, detail=str(e))
     
 @router.post(
-    "/export-ranking",
+    "/export-ranking-old",
     summary="Eksport rankingu diaxowania do pliku txt"
 )
-def export_diax_ranking(
+def export_diax_ranking_old(
     output_file: str = Query(
         default=default_ranking_path,
         description="Ścieżka pliku wynikowego"
@@ -238,6 +241,42 @@ def export_diax_ranking(
             status_code=500,
             detail=str(e)
         )
+
+@router.post("/export-ranking")
+def export_diax_ranking(
+    output_file: str = Query(
+        default=default_ranking_path,
+        description="Ścieżka pliku wynikowego"
+    )
+):
+    try:
+        calculator = DiaxRankingCalculator(
+            mongo.db["diax_messages"]
+        )
+        result = calculator.calculate()
+
+        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+
+        with open(output_file, "w", encoding="utf-8") as f:
+            f.write(
+                f"Wyniki diaxowania | "
+                f"sum total = {result['sum_total']} | "
+                f"alg={result['algorithm']}\n\n"
+            )
+
+            for idx, item in enumerate(result["ranking"], start=1):
+                f.write(f"{idx}. {item['sender']}: {item['total']}\n")
+
+        return {
+            "status": "ok",
+            "file": output_file,
+            "players": result["players"],
+            "sum_total": result["sum_total"],
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 @router.post(
     "/export-json",

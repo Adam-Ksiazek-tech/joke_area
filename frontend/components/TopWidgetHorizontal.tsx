@@ -49,7 +49,7 @@ export default function TopWidgetHorizontal({
   }, [apiUrl, limit]);
 
   return (
-    <Flex gap="middle" horizontal className="wrapper">
+    <Flex gap="middle" className="wrapper">
       <Space size="middle" align="center">
         
           <Title level={4} style={{ margin: 0 }}>
