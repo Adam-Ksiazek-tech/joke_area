@@ -80,7 +80,7 @@ export default function TopWidgetHorizontal({
             className={`${styles.horizontalList}`}
             
           >
-            <Space direction="vertical" className="h-full flex ">
+            <Space className="h-full flex ">
               {/* Rank + sender */}
               <Space align="center">
                 {rankIcon(item.rank)}
