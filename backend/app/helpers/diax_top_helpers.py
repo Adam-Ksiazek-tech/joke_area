@@ -30,12 +30,17 @@ def get_diax_top(
 
         ranking[key]["total"] += msg.text_value
 
+        
+        # print("RAW DOC:", doc.get("id"), doc.get("sender"), doc.get("text_value"), "msg:", msg.text_value)
+
     # sortowanie malejąco po total
     sorted_ranking = sorted(
         ranking.values(),
         key=lambda x: x["total"],
         reverse=True
     )
+
+    # print(f"\nsorted_ranking: {sorted_ranking}")
 
     # top N + rank
     return [

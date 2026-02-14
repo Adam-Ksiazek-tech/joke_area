@@ -29,11 +29,15 @@ export default function TopWidgetHorizontal({
   const [loading, setLoading] = useState(false);
   const [limit, setLimit] = useState(defaultLimit);
 
-  useEffect(() => {
-    const fetchTop = async () => {
+  const fetchTop = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${apiUrl}?limit=${limit}`);
+        const res = await fetch(
+          `${apiUrl}?limit=${limit}`, {
+            cache: "no-store",
+          }
+        );
+        
         if (!res.ok) throw new Error("Failed to fetch ranking");
 
         const data: DiaxTopResponse = await res.json();
@@ -45,6 +49,7 @@ export default function TopWidgetHorizontal({
       }
     };
 
+  useEffect(() => {
     fetchTop();
   }, [apiUrl, limit]);
 
@@ -66,7 +71,7 @@ export default function TopWidgetHorizontal({
             ]}
             style={{ width: 90 }}
           />
-        
+          <button onClick={fetchTop}>🔄</button>
 
       </Space>
       <Space 
@@ -75,7 +80,7 @@ export default function TopWidgetHorizontal({
         style={{ overflowX: "auto", paddingBottom: 4 }}
       >
         {items.map((item) => (
-          <Card key={item.rank} size="small" 
+          <Card key={item.player_id} size="small" 
             data-card="1"
             className={`${styles.horizontalList}`}
             

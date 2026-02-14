@@ -32,8 +32,14 @@ class DiaxMessageDTO:
             id=data["id"],
             conversationId=data["conversationId"],
             text=text,
-            text_value=calculate_text_value(text),            
-            
+
+            # text_value=calculate_text_value(text),
+            text_value = int(
+                data["text_value"]
+                if "text_value" in data
+                else calculate_text_value(text)
+            ),
+
             date_raw=date_parser.date_raw,
             date_beauty=date_parser.date_beauty,
             date_iso=date_parser.date_iso,
@@ -71,3 +77,37 @@ class DiaxMessageDTO:
             "text_value": self.text_value,
             "conversation_id": self.conversationId,
         }
+
+@dataclass
+class DiaxMessageImportDTO:
+    id: int
+    conversationId: int
+    text: str
+    text_value: int
+
+    @staticmethod
+    def from_json(data: Dict) -> "DiaxMessageImportDTO":
+        text = data.get("text", "")
+        return DiaxMessageImportDTO(
+            id=data["id"],
+            conversationId=data["conversationId"],
+            text=text,
+            text_value=calculate_text_value(text),
+        )
+    
+
+@dataclass
+class DiaxMessageReadDTO:
+    id: int
+    conversationId: int
+    text: str
+    text_value: int
+
+    @staticmethod
+    def from_mongo(data: Dict) -> "DiaxMessageReadDTO":
+        return DiaxMessageReadDTO(
+            id=data["id"],
+            conversationId=data["conversationId"],
+            text=data.get("text", ""),
+            text_value=int(data.get("text_value", 0)),
+        )
