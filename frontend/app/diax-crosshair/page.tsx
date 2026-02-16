@@ -2,33 +2,38 @@
 
 import { useEffect, useState } from "react";
 
-import { UploadOutlined } from '@ant-design/icons';
+import { Button, Space } from 'antd';
 
-import { Button, Upload, Space } from 'antd';
+import { Row, Typography } from "antd";
 
-import { Form, Row, Col, Input, Typography, message } from "antd";
+const { Title } = Typography;
 
-const { Title, Paragraph, Text } = Typography;
-
-import Crosshair from '@/components/Crosshair';
-import { isArgumentsObject } from "util/types";
+import Crosshair  from '@/components/Crosshair';
+import { CrosshairProps } from '@/types/crosshairProps'
 
 export default function DiaxCrosshair() {
 
     const [counter, setCounter] = useState(1);
-    const [mousePosition, setMousePosition] = useState({x: 0, y: 0});
+    
+    const [mousePosition, setMousePosition] = useState<CrosshairProps>({
+        x: 0,
+        y: 0,        
+    });
+
     const [isActive, setIsActive] = useState(true);
     
     const handlerIncrement = () => setCounter(counter + 1);
-    const handleMouseMove = (event) => {
-        setMousePosition({
-            x: event.clientX,
-            y: event.clientY,
-        });
-    };
+   
     const toggleVisibilityCounter = () => setIsActive(prevValue => !prevValue)
 
     useEffect (() => {
+        
+        const handleMouseMove = (event: MouseEvent) => {
+            setMousePosition({
+                x: event.clientX,
+                y: event.clientY,
+            });
+        };
         window.addEventListener('mousemove', handleMouseMove);
         
         return () => {
@@ -58,15 +63,8 @@ export default function DiaxCrosshair() {
                 <Space className="m-0">
                     <p>counter: { counter }</p>
                 </Space>
-                {/* {isActive && (
-                    <Crosshair
-                        x={mousePosition.x}
-                        y={mousePosition.y}
-                    />
-                )} */}
 
                 {crosshairComponent}
-
 
                 <div className="
                     flex gap-4

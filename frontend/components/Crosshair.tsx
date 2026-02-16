@@ -1,8 +1,4 @@
-
-type CrosshairProps = {
-    x: number;
-    y: number;
-};
+import { CrosshairProps } from '@/types/crosshairProps'
 
 const Crosshair = ({ x, y }: CrosshairProps) => {
     return (
