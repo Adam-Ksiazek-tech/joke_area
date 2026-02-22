@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Flex, Space, Col, Row, Card, List, Spin, Typography, Statistic, Select } from "antd";
 import type { DiaxTopItem, DiaxTopResponse } from "@/types/widgetTop";
 import { FaMedal, FaTrophy, FaGem } from "react-icons/fa";
@@ -8,6 +8,8 @@ import { FaMedal, FaTrophy, FaGem } from "react-icons/fa";
 import styles from './TopWidgetHorizontal.module.css';
 
 const { Title, Text } = Typography;
+
+
 
 const rankIcon = (rank: number) => {
   if (rank === 1) return <FaTrophy className="text-yellow-500" />;
@@ -21,6 +23,7 @@ interface TopWidgetProps {
   defaultLimit?: number;
 }
 
+
 export default function TopWidgetHorizontal({
   apiUrl,
   defaultLimit = 3,
@@ -29,7 +32,12 @@ export default function TopWidgetHorizontal({
   const [loading, setLoading] = useState(false);
   const [limit, setLimit] = useState(defaultLimit);
 
+  const isFetchingRef = useRef(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+
   const fetchTop = async () => {
+      if (isFetchingRef.current) return; // ⛔ blokada
+      isFetchingRef.current = true;
       setLoading(true);
       try {
         const res = await fetch(
@@ -46,34 +54,47 @@ export default function TopWidgetHorizontal({
         console.error(err);
       } finally {
         setLoading(false);
+        isFetchingRef.current = false; // ✅ odblokowanie
+        
       }
     };
 
   useEffect(() => {
-    fetchTop();
+    fetchTop()
   }, [apiUrl, limit]);
+  useEffect(() => {
+    listRef.current?.scrollTo({
+      left: 100,
+      behavior: "smooth",
+    });
+  }, [items]);
 
   return (
     <Flex gap="middle" className="wrapper">
-      <Space size="middle" align="center">
-        
-          <Title level={4} style={{ margin: 0 }}>
-            Diax Ranking
-          </Title>
-          <Select            
-            size="small"
-            value={limit}
-            onChange={setLimit}
-            options={[
-              { value: 3, label: "Top 3" },
-              { value: 5, label: "Top 5" },
-              { value: 10, label: "Top 10" },
-            ]}
-            style={{ width: 90 }}
-          />
-          <button onClick={fetchTop}>🔄</button>
+      <div
+        ref={listRef}
+        style={{ overflowX: "auto", paddingBottom: 4 }}
+      >
+        <Space size="middle" align="center">
+          
+            <Title level={4} style={{ margin: 0 }}>
+              Diax Ranking
+            </Title>
+            <Select            
+              size="small"
+              value={limit}
+              onChange={setLimit}
+              options={[
+                { value: 3, label: "Top 3" },
+                { value: 5, label: "Top 5" },
+                { value: 10, label: "Top 10" },
+              ]}
+              style={{ width: 90 }}
+            />
+            <button onClick={fetchTop}>🔄</button>
 
-      </Space>
+        </Space>
+      </div>
       <Space 
         size="middle" 
         align="center"

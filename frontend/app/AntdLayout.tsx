@@ -32,6 +32,20 @@ export default function AntdLayout({
             { key: "sender", label: <Link href="/diax-by-sender">By Sender</Link> },
             { key: "export-ranking", label: <Link href="/diax-export-ranking">Generate Ranking</Link> },
             { key: "export-json", label: <Link href="/diax-export-json">Generate JSON</Link> },
+            {
+              key: "members",
+              label: "Members",
+              children: [
+                {
+                  key: "members-import",
+                  label: <Link href="/members/import">Members import</Link>,
+                },
+                {
+                  key: "members-list",
+                  label: <Link href="/members/list">Members list</Link>,
+                },
+              ],
+            },              
             { key: "crosshair", label: <Link href="/diax-crosshair">Crosshair</Link> },
           ]}
         />

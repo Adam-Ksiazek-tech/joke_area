@@ -52,3 +52,9 @@ def get_all_members(collection: Collection, limit: int = 100, offset: int = 0) -
         doc["_id"] = str(doc["_id"])  # konwersja ObjectId na string
         members.append(doc)
     return members
+
+def get_members_count(collection: Collection) -> int:
+    """
+    Zwraca całkowitą liczbę dokumentów w kolekcji members
+    """
+    return collection.count_documents({})

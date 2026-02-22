@@ -19,7 +19,11 @@ export default function DiaxMessages() {
   const [total, setTotal] = useState(0);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const tableRef = useRef<HTMLDivElement | null>(null);
+  const h1Ref = useRef<HTMLHeadingElement | null>(null);
+  const exampleRef = useRef(null);  
 
+  
   const handleCellSave = async (record: Message, newValue: number) => {
     
     const oldValue = record.text_value;
@@ -103,6 +107,7 @@ export default function DiaxMessages() {
     }
   }, [currentPage, pageSize]);
 
+
   const columns: ColumnsType<Message> = [
     { title: "ID", dataIndex: "id", key: "id" },
     { title: "Text", dataIndex: "text", key: "text" },
@@ -124,9 +129,34 @@ export default function DiaxMessages() {
     { title: "Sender", dataIndex: ["sender", "name"], key: "sender_name" },
   ];
 
+  const handleH1Click = () => {
+    
+    if (!tableRef.current) return;
+    tableRef.current.classList.add("ring-4", "ring-blue-400");
+    setTimeout(() => {
+      tableRef.current?.classList.remove("ring-4", "ring-blue-400");
+    }, 600);
+
+    
+  };
+
+  const exampleFunction = () => {
+    console.log(exampleRef);
+    console.log(
+      {  
+        a11: '***********',
+        cur: exampleRef.current
+      }
+    );
+  }
+  
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">List Diax Message</h1>
+    <div ref={ exampleRef } onClick={ exampleFunction } className="p-4">
+      <h1 
+        ref={ h1Ref }
+        onClick={ handleH1Click }
+        className="text-2xl font-bold mb-4">List Diax Message
+      </h1>
       <div className="flex gap-2 items-end mb-4">
         
         <div className="flex flex-col gap-1">          
@@ -141,28 +171,29 @@ export default function DiaxMessages() {
         <Clock mode="red"/>
         {/* <Clock mode="blue"/> */}
       </div>
-      <Table
-        rowKey="id"
-        dataSource={messages}
-        columns={columns}
-        loading={loading}
-        pagination={{
-          current: currentPage,
-          pageSize,
-          total,
-          showSizeChanger: true,
-          pageSizeOptions: ["5", "10", "20", "50"],
-          onChange: (page, size) => {
-            if (size !== pageSize) {
-              setCurrentPage(1);
-              setPageSize(size);
-            } else {
-              setCurrentPage(page);
-            }
-          },
-        }}
-      />
-    
+      <div data-testid="1" ref={tableRef}>
+        <Table
+          rowKey="id"
+          dataSource={messages}
+          columns={columns}
+          loading={loading}
+          pagination={{
+            current: currentPage,
+            pageSize,
+            total,
+            showSizeChanger: true,
+            pageSizeOptions: ["5", "10", "20", "50"],
+            onChange: (page, size) => {
+              if (size !== pageSize) {
+                setCurrentPage(1);
+                setPageSize(size);
+              } else {
+                setCurrentPage(page);
+              }
+            },
+          }}
+        />
+      </div>
     </div>
   );
 }
