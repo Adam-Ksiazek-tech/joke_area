@@ -8,3 +8,13 @@ export interface DiaxExportRankingResponse {
 export interface ExportRankingFormValues {
     file_path: string;
 }
+
+export interface ExportJSONFormValues {
+    file_path: string;
+}
+
+export interface DiaxExportJSONResponse {
+    status: "ok" | "error";
+    file: string;
+    players: number;    
+}
