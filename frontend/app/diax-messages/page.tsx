@@ -178,7 +178,7 @@ export default function DiaxMessages() {
           columns={columns}
           loading={loading}
           rowClassName={(record) =>
-            record.text_value === 0 ? "bg-red-200" : ""
+            record.text_value === 0 ? "bg-red-100" : ""
           }
           pagination={{
             current: currentPage,
