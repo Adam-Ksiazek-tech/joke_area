@@ -202,21 +202,41 @@ def export_diax_ranking(
 ):
     try:
         calculator = DiaxRankingCalculator(
-            mongo.db["diax_messages"]
+            mongo.db["diax_messages"],
+            members_collection=mongo.db["members"]
         )
         result = calculator.calculate()
 
         os.makedirs(os.path.dirname(output_file), exist_ok=True)
 
+        # with open(output_file, "w", encoding="utf-8") as f:
+        #     f.write(
+        #         f"Wyniki diaxowania | "
+        #         f"sum total = {result['sum_total']}\n"                
+        #     )
+
+        #     for idx, item in enumerate(result["ranking"], start=1):
+        #         f.write(f"{idx}. {item.sender}: {item.total}\n")
+
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(
                 f"Wyniki diaxowania | "
-                f"sum total = {result['sum_total']} | "
-                f"alg={result['algorithm']}\n\n"
+                f"sum total = {result['sum_total']}\n\n"                
             )
 
-            for idx, item in enumerate(result["ranking"], start=1):
-                f.write(f"{idx}. {item['sender']}: {item['total']}\n")
+            non_zero = [item for item in result["ranking"] if item.total != 0]
+            zeros = [item for item in result["ranking"] if item.total == 0]
+
+            # --- NIEZEROWI ---
+            for item in non_zero:
+                f.write(f"{item.sender}: {item.total}\n")
+
+            f.write("\n")
+
+            # --- ZERA ---
+            if zeros:
+                zeros_line = ", ".join(item.sender for item in zeros)
+                f.write(f"Nie odnotowano wpłaty: {zeros_line}\n")
 
         return {
             "status": "ok",

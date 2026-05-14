@@ -2,6 +2,8 @@ from datetime import datetime
 from typing import Dict, List, Optional
 
 from helpers.diax_text_parser import calculate_text_value
+from dto.diax_ranking_entry_dto import DiaxRankingEntryDTO
+from helpers.member_helpers import append_missing_members_to_ranking
 
 
 class DiaxRankingCalculator:
@@ -14,10 +16,12 @@ class DiaxRankingCalculator:
         self,
         collection,
         *,
+        members_collection=None,
         query: Optional[dict] = None,
         algorithm: str = "text_value_v1",
     ):
         self.collection = collection
+        self.members_collection = members_collection
         self.query = query or {}
         self.algorithm = algorithm
 
@@ -60,14 +64,23 @@ class DiaxRankingCalculator:
             reverse=True
         )
 
+        ranking: List[DiaxRankingEntryDTO] = [
+            DiaxRankingEntryDTO(sender=sender, total=total)
+            for sender, total in sorted_ranking
+        ]
+
+        # 🔥 dopięcie members (0 punktów)
+        if self.members_collection is not None:
+            ranking = append_missing_members_to_ranking(
+                ranking,
+                self.members_collection
+            )
+
         return {
             "sum_total": self._sum_total,
-            "players": len(sorted_ranking),
+            "players": len(ranking),
             "messages_count": self._messages_count,
             "algorithm": self.algorithm,
             "calculated_at": self._calculated_at,
-            "ranking": [
-                {"sender": sender, "total": total}
-                for sender, total in sorted_ranking
-            ],
+            "ranking": ranking,
         }
