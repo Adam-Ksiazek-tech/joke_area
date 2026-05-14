@@ -191,56 +191,7 @@ def export_diax_sums(
     "/export-ranking-old",
     summary="Eksport rankingu diaxowania do pliku txt"
 )
-def export_diax_ranking_old(
-    output_file: str = Query(
-        default=default_ranking_path,
-        description="Ścieżka pliku wynikowego"
-    )
-):
-    try:
-        collection = mongo.db["diax_messages"]
 
-        ranking: dict[str, int] = {}
-        sum_total = 0
-
-        for doc in collection.find({}):
-            sender = doc.get("sender", {}).get("name", "Unknown")
-            text = doc.get("text", "")
-
-            value = calculate_text_value(text)
-
-            ranking[sender] = ranking.get(sender, 0) + value
-            sum_total += value
-
-        # sortowanie malejąco po wartości
-        sorted_ranking = sorted(
-            ranking.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
-
-        # upewniamy się, że katalog istnieje
-        os.makedirs(os.path.dirname(output_file), exist_ok=True)
-
-        # zapis pliku
-        with open(output_file, "w", encoding="utf-8") as f:
-            f.write(f"Wyniki diaxowania | sum total = {sum_total}\n\n")
-
-            for idx, (sender, total) in enumerate(sorted_ranking, start=1):
-                f.write(f"{idx}. {sender}: {total}\n")
-
-        return {
-            "status": "ok",
-            "file": output_file,
-            "players": len(sorted_ranking),
-            "sum_total": sum_total
-        }
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
 
 @router.post("/export-ranking")
 def export_diax_ranking(
