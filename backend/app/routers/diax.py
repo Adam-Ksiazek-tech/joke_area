@@ -231,12 +231,13 @@ def export_diax_ranking(
             for item in non_zero:
                 f.write(f"{item.sender}: {item.total}\n")
 
-            f.write("\n")
+            
 
             # --- ZERA ---
-            if zeros:
-                zeros_line = ", ".join(item.sender for item in zeros)
-                f.write(f"Nie odnotowano wpłaty: {zeros_line}\n")
+            # f.write("\n")
+            # if zeros:
+            #     zeros_line = ", ".join(item.sender for item in zeros)
+            #     f.write(f"Nie odnotowano wpłaty: {zeros_line}\n")
 
         return {
             "status": "ok",
