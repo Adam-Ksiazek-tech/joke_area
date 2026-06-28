@@ -1,6 +1,10 @@
 import os
 import requests
 
+import json
+import tempfile
+from fastapi import UploadFile, File
+
 from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
@@ -47,6 +51,30 @@ mongo = MongoService()
 #     [("conversationId", ASCENDING)],
 #     unique=True
 # )
+
+
+@router.post("/import-json-upload")
+async def import_diax_upload(
+    file: UploadFile = File(...)
+):
+    try:
+        content = await file.read()
+        data = json.loads(content)
+
+        # zapis tymczasowy (jeśli Twoje importer wymaga pliku)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".json") as tmp:
+            tmp.write(content)
+            tmp_path = tmp.name
+
+        result = import_diax_json(
+            file_path=tmp_path,
+            collection=mongo.db["diax_messages"]
+        )
+
+        return JSONResponse(result)
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/import-json", summary="Import danych Diax z JSON")
 def import_diax(

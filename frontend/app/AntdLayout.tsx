@@ -30,12 +30,13 @@ export default function AntdLayout({
         <Menu
           mode="horizontal"
           selectedKeys={[pathname]}
-          defaultOpenKeys={openKeys}
+          openKeys={openKeys}
           className={`${styles.menu} flex-1 border-none`}
           items={[
             { key: "/", label: <Link href="/">Home</Link> },
             { key: "/diax-clear-messages", label: <Link href="/diax-clear-messages">Clear messages</Link> },
-            { key: "/diax-import-json", label: <Link href="/diax-import-json">Import JSON</Link> },
+            { key: "/diax-upload-json", label: <Link href="/diax-upload-json">Upload JSON</Link> },
+            { key: "/diax-import-json", label: <Link href="/diax-import-json">Import JSON (legacy)</Link> },
             { key: "/diax-messages", label: <Link href="/diax-messages">Diax Messages</Link> },
             { key: "/diax-by-sender", label: <Link href="/diax-by-sender">By Sender</Link> },
             { key: "/diax-export-ranking", label: <Link href="/diax-export-ranking">Generate Ranking</Link> },

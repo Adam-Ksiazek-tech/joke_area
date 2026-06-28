@@ -3,10 +3,10 @@ import Link from "next/link";
 export default function Home() {
   const cards = [
     {
-      title: "Import JSON",
-      href: "/diax-import-json",
+      title: "Upload JSON",
+      href: "/diax-upload-json",
       emoji: "📥",
-      description: "Import wiadomości z Diax",
+      description: "Upload wiadomości z Diax, format JSON",
     },
     {
       title: "Messages",
