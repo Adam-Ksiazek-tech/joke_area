@@ -38,3 +38,11 @@ export interface EditableCellProps<T, V = T[keyof T]> {
   type?: "number" | "text";
 }
 
+//{"status":"ok","inserted":0,"skipped":119,"indexed_solr":0,"total":119}
+export interface DiaxImportUploadResponse {
+  status: "ok" | "error";
+  inserted: number;
+  skipped: number;
+  indexed_solr: number;
+  total: number;
+}

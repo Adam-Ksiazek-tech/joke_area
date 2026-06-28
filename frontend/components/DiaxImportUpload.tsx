@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { Upload, Button, message, Typography, Divider } from "antd";
-import type { UploadFile } from "antd";
+
 import { UploadOutlined } from "@ant-design/icons";
+
+import type { UploadFile } from "antd";
+import type { DiaxImportUploadResponse } from "@/types/diax";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -12,7 +15,7 @@ type UploadStatus = "idle" | "uploading" | "success" | "error";
 export default function DiaxImportUpload() {
     const [fileList, setFileList] = useState<UploadFile[]>([]);
     const [loading, setLoading] = useState(false);
-    const [response, setResponse] = useState<any>(null);
+    const [response, setResponse] = useState<DiaxImportUploadResponse | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [status, setStatus] = useState<UploadStatus>("idle");
 
@@ -31,7 +34,8 @@ export default function DiaxImportUpload() {
 
         try {
             const formData = new FormData();
-            formData.append("file", file as any);
+            // formData.append("file", file as any);
+            formData.append("file", file as unknown as File);
 
             const res = await fetch(
                 `${process.env.NEXT_PUBLIC_API_URL}/diax/import-json-upload`,
@@ -41,19 +45,25 @@ export default function DiaxImportUpload() {
                 }
             );
 
-            const data = await res.json();
+            // const data = await res.json();
+            const data: DiaxImportUploadResponse = await res.json();
 
-            if (!res.ok) {
-                throw new Error(data?.detail || `Server error: ${res.status}`);
+             if (!res.ok) {
+                throw new Error(
+                    (data as any)?.detail || `Server error: ${res.status}`
+                );
             }
 
             setResponse(data);
             setStatus("success");
             message.success("Import successful!");
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err: unknown) {
+            const errorMessage =
+            err instanceof Error ? err.message : "Unknown error";
+
+            setError(errorMessage);
             setStatus("error");
-            message.error(err.message);
+            message.error(errorMessage);
         } finally {
             setLoading(false);
         }
