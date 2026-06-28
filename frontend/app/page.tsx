@@ -1,25 +1,100 @@
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
+  const cards = [
+    {
+      title: "Import JSON",
+      href: "/diax-import-json",
+      emoji: "📥",
+      description: "Import wiadomości z Diax",
+    },
+    {
+      title: "Messages",
+      href: "/diax-messages",
+      emoji: "💬",
+      description: "Przegląd wiadomości",
+    },
+    {
+      title: "Ranking",
+      href: "/diax-export-ranking",
+      emoji: "🏆",
+      description: "Generuj ranking gildii",
+    },
+    {
+      title: "Members",
+      href: "/members/list",
+      emoji: "👥",
+      description: "Lista członków",
+    },
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto bg-white p-8 rounded-lg shadow">
-      <Image
-        className="mb-6"
-        src="/next.svg"
-        alt="Next.js logo"
-        width={100}
-        height={20}
-        priority
-      />
+    <div className="max-w-6xl mx-auto">
 
-      <h1 className="text-3xl font-semibold mb-4">
-        To get started, edit the page.tsx file.
-      </h1>
+      <div className="bg-white rounded-xl shadow p-8 mb-8">
 
-      <p className="text-zinc-600 mb-6">
-        Looking for a starting point or more instructions? Head over to Templates
-        or the Learning center.
-      </p>
+        <h1 className="text-4xl font-bold">
+          🏰 Front by Trajan
+        </h1>
+
+        <p className="text-lg mt-2 text-gray-600">
+          Guild:{" "}
+          <a
+            href="https://foe.scoredb.io/PL8/Player/1221643"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-blue-600 hover:underline"
+          >
+            ⭐ Valar Morghulis ⭐
+          </a>
+        </p>
+
+        <p className="text-gray-500">
+          Forge of Empires • World H
+        </p>
+
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        {cards.map(card => (
+          <Link
+            key={card.href}
+            href={card.href}
+            className="bg-white rounded-xl shadow hover:shadow-lg transition p-6"
+          >
+            <div className="text-4xl mb-3">
+              {card.emoji}
+            </div>
+
+            <h2 className="font-semibold text-xl">
+              {card.title}
+            </h2>
+
+            <p className="text-gray-500 mt-2">
+              {card.description}
+            </p>
+
+          </Link>
+        ))}
+
+      </div>
+
+      <div className="bg-white rounded-xl shadow p-8 mt-8">
+
+        <h2 className="text-2xl font-semibold mb-4">
+          🚀 Workflow
+        </h2>
+
+        <ol className="list-decimal ml-6 space-y-2">
+          <li>Import wiadomości z Diax.</li>
+          <li>Zweryfikuj poprawność importu.</li>
+          <li>Wygeneruj ranking.</li>
+          <li>Wyeksportuj JSON.</li>
+        </ol>
+
+      </div>
+
     </div>
   );
 }

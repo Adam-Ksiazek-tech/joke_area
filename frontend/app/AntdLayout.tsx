@@ -3,6 +3,7 @@
 import { Layout, Menu } from "antd";
 import Link from "next/link";
 import styles from "./menu.module.css";
+import { usePathname } from "next/navigation";
 
 import TopWidget from "@/components/TopWidget";
 import TopWidgetHorizontal from "@/components/TopWidgetHorizontal";
@@ -16,6 +17,11 @@ export default function AntdLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
+  const openKeys =
+    pathname.startsWith("/members") ? ["members"] : [];
+
   return (
     <Layout className="min-h-screen">
       <Header className="flex items-center bg-white shadow px-6">
@@ -23,44 +29,45 @@ export default function AntdLayout({
 
         <Menu
           mode="horizontal"
+          selectedKeys={[pathname]}
+          defaultOpenKeys={openKeys}
           className={`${styles.menu} flex-1 border-none`}
           items={[
-            { key: "home", label: <Link href="/">Home</Link> },
-            { key: "delete", label: <Link href="/diax-clear-messages">Clear messages</Link> },
-            { key: "import", label: <Link href="/diax-import-json">Import JSON</Link> },
-            { key: "messages", label: <Link href="/diax-messages">Diax Messages</Link> },
-            { key: "sender", label: <Link href="/diax-by-sender">By Sender</Link> },
-            { key: "export-ranking", label: <Link href="/diax-export-ranking">Generate Ranking</Link> },
-            { key: "export-json", label: <Link href="/diax-export-json">Generate JSON</Link> },
+            { key: "/", label: <Link href="/">Home</Link> },
+            { key: "/diax-clear-messages", label: <Link href="/diax-clear-messages">Clear messages</Link> },
+            { key: "/diax-import-json", label: <Link href="/diax-import-json">Import JSON</Link> },
+            { key: "/diax-messages", label: <Link href="/diax-messages">Diax Messages</Link> },
+            { key: "/diax-by-sender", label: <Link href="/diax-by-sender">By Sender</Link> },
+            { key: "/diax-export-ranking", label: <Link href="/diax-export-ranking">Generate Ranking</Link> },
+            { key: "/diax-export-json", label: <Link href="/diax-export-json">Generate JSON</Link> },
             {
               key: "members",
               label: "Members",
               children: [
                 {
-                  key: "members-import",
+                  key: "/members/import",
                   label: <Link href="/members/import">Members import</Link>,
                 },
                 {
-                  key: "members-list",
+                  key: "/members/list",
                   label: <Link href="/members/list">Members list</Link>,
                 },
               ],
-            },              
-            { key: "crosshair", label: <Link href="/diax-crosshair">Crosshair</Link> },
+            },
           ]}
         />
       </Header>
-      
-      {/* 🔹 DASHBOARD STRIP */}
+
       <div className="bg-gray-50 px-6 py-4 border-b">
         <div className="flex gap-4">
-          {!disabledWidget &&
-            <TopWidget            
+          {!disabledWidget && (
+            <TopWidget
               apiUrl={`${process.env.NEXT_PUBLIC_API_URL}/diax/top`}
               defaultLimit={3}
             />
-          }
+          )}
         </div>
+
         <div className="flex gap-4">
           <TopWidgetHorizontal
             apiUrl={`${process.env.NEXT_PUBLIC_API_URL}/diax/top`}
@@ -68,11 +75,8 @@ export default function AntdLayout({
           />
         </div>
       </div>
-      
-      <Content className="p-6">
-        {children}
-      </Content>
-      
+
+      <Content className="p-6">{children}</Content>
     </Layout>
   );
 }
