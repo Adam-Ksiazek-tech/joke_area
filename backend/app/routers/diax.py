@@ -239,6 +239,8 @@ def export_diax_ranking(
             #     zeros_line = ", ".join(item.sender for item in zeros)
             #     f.write(f"Nie odnotowano wpłaty: {zeros_line}\n")
 
+            f.write("Zachęcamy każdego do diaxowania przynajmniej jednego obozu. Każde wsparcie zwiększa siłę i potencjał gildii, a diaxowanie co najmniej jednego obozu stanowi bilet wstępu do konkursu Lucky Diax.")
+
         return {
             "status": "ok",
             "file": output_file,
