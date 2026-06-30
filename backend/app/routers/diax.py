@@ -405,6 +405,38 @@ def patch_diax_message(
         raise HTTPException(status_code=500, detail=str(e))
     
 @router.get(
+    "/ranking",
+    summary="Pełny ranking diaxowania"
+)
+def diax_ranking():
+    try:
+        calculator = DiaxRankingCalculator(
+            mongo.db["diax_messages"],
+            members_collection=mongo.db["members"]
+        )
+
+        result = calculator.calculate()
+        ranking = [
+            {
+                "rank": index,
+                "sender_name": item.sender,                
+                "total": item.total,
+            }
+            for index, item in enumerate(result["ranking"], start=1)
+        ]
+
+        return {
+            "status": "ok",
+            "players": result["players"],
+            "sum_total": result["sum_total"],
+            "count": len(ranking),
+            "ranking": ranking,
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get(
     "/top",
     summary="Ranking nadawców Diax (Top N)"
 )
