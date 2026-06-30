@@ -20,6 +20,7 @@ mongo = MongoService()
 @router.post(
     "/draw",
     response_model=LuckyDiaxResponseDTO,
+    summary="Wykonuje losowanie."
 )
 async def draw(request: LuckyDiaxRequestDTO):
     return LuckyDiaxService.draw(request)
