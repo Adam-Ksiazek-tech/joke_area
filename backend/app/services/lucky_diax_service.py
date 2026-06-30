@@ -7,25 +7,29 @@ class LuckyDiaxService:
     @staticmethod
     def draw(request: LuckyDiaxRequestDTO) -> LuckyDiaxResponseDTO:
 
-        total_points = sum(
-            participant.points
-            for participant in request.participants
-        )
+        participants = request.ranking
+        print (f"\participants: {participants}")
 
-        date_number = int(request.draw_date.strftime("%Y%m%d"))
 
+        total_points = sum(p.total for p in participants)
+        date_number = int(request.date.without_separator)
         checksum = total_points + date_number
 
-        winner_index = checksum % len(request.participants)
+        # zabezpieczenie przed pustą listą
+        if not participants:
+            raise ValueError("Ranking is empty")
+        
 
-        winner = request.participants[winner_index].name
+        winner_index = checksum % len(participants)
+
+        winner = participants[winner_index].sender_name
 
         return LuckyDiaxResponseDTO(
-            draw_date=request.draw_date,
+            draw_date=request.date.date_beauty,
             draw_date_number=date_number,
             total_points=total_points,
             checksum=checksum,
-            participants_count=len(request.participants),
+            participants_count=len(participants),
             winner_index=winner_index,
             winner=winner,
         )

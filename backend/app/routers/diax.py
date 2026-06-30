@@ -437,7 +437,7 @@ def diax_ranking(include_zero: bool = True):
         
         return {
             "status": "ok",
-            "data": {
+            "date": {
                 "date_beauty": today.strftime("%Y-%m-%d"),
                 "without_separator": today.strftime("%Y%m%d"),
             },
