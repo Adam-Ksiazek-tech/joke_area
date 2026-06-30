@@ -24,14 +24,20 @@ export default function DiaxExportRankingJSON() {
     };
     const [fileName, setFileName] = useState(getTodayFileName);
 
+    const ranking: RankingItem[] = data?.ranking ?? [];
 
     useEffect(() => {
         const load = async () => {
             setLoading(true);
 
             try {
+                const url = new URL(
+                    `${process.env.NEXT_PUBLIC_API_URL}/diax/ranking`
+                );
+                url.searchParams.set("include_zero", String(!onlyPositive));
+
                 const res = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/diax/ranking`,
+                    url.toString(),
                     {
                         method: "GET",
                         headers: {
@@ -56,12 +62,7 @@ export default function DiaxExportRankingJSON() {
         };
 
         load();
-    }, []);
-
-
-    const filtered: RankingItem[] = (data?.ranking ?? []).filter(x =>
-        onlyPositive ? x.total > 0 : true
-    );
+    }, [onlyPositive]);
 
     const handleSave = () => {
         if (!data) return;
@@ -125,7 +126,7 @@ export default function DiaxExportRankingJSON() {
                                 label: "Filtered ranking",
                                 children: (
                                     <Paragraph code>
-                                        {JSON.stringify(filtered, null, 2)}
+                                        {JSON.stringify(ranking, null, 2)}
                                     </Paragraph>
                                 ),
                             },

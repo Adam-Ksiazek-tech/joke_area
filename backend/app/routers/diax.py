@@ -406,9 +406,9 @@ def patch_diax_message(
     
 @router.get(
     "/ranking",
-    summary="Pełny ranking diaxowania"
+    summary="Pełny ranking diaxowania. Możne uwzględniać zerowe wartości diaxowania lub je filtrować."
 )
-def diax_ranking():
+def diax_ranking(include_zero: bool = True):
     try:
         calculator = DiaxRankingCalculator(
             mongo.db["diax_messages"],
@@ -425,6 +425,14 @@ def diax_ranking():
             for index, item in enumerate(result["ranking"], start=1)
         ]
 
+        if not include_zero:
+            ranking = [r for r in ranking if r["total"] > 0]
+        # ponumeruj ponownie po filtrze
+        ranking = [
+            {**r, "rank": i}
+            for i, r in enumerate(ranking, start=1)
+        ]
+        
         today = date.today()
         
         return {
