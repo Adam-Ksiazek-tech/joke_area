@@ -42,16 +42,16 @@ export default function AntdLayout({
               label: "Generate",
               children: [
                 {
-                  key: "/diax-export-ranking",
-                  label: <Link href="/diax-export-ranking">Generate Txt Format</Link>,
+                  key: "/diax-export-txt",
+                  label: <Link href="/diax-export-txt">Generate TXT Format</Link>,
+                },
+                {
+                  key: "/diax-export-tuple",
+                  label: <Link href="/diax-export-tuple">Generate Tuple Format</Link>,
                 },
                 {
                   key: "/diax-export-json",
-                  label: <Link href="/diax-export-json">Generate Tuple</Link>,
-                },
-                {
-                  key: "/diax-export-json-v2",
-                  label: <Link href="/diax-export-json-v2">Generate pure JSON</Link>,
+                  label: <Link href="/diax-export-json">Generate JSON Format</Link>,
                 },
               ],
             },

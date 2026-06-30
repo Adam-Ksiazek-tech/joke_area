@@ -34,7 +34,7 @@ export default function Home() {
       <div className="bg-white rounded-xl shadow p-8 mb-8">
 
         <h1 className="text-4xl font-bold">
-          🏰 Front by Trajan
+          🏰 Generator rankingu diaxowania
         </h1>
 
         <p className="text-lg mt-2 text-gray-600">
@@ -50,7 +50,7 @@ export default function Home() {
         </p>
 
         <p className="text-gray-500">
-          Forge of Empires • World H
+          Forge of Empires • World Houndsmoor
         </p>
 
       </div>
@@ -87,7 +87,8 @@ export default function Home() {
         </h2>
 
         <ol className="list-decimal ml-6 space-y-2">
-          <li>Import wiadomości z Diax.</li>
+          <li>Clear message.</li>
+          <li>Upload JSON.</li>
           <li>Zweryfikuj poprawność importu.</li>
           <li>Wygeneruj ranking.</li>
           <li>Wyeksportuj JSON.</li>
