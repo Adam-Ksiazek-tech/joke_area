@@ -53,6 +53,20 @@ export default function AntdLayout({
                   key: "/diax-export-json",
                   label: <Link href="/diax-export-json">Generate JSON Format</Link>,
                 },
+
+                {
+                  type: "divider",
+                },
+                {
+                  key: "/diax-generate-lucky-diax-by-file",
+                  label: (
+                    <Link href="/diax-generate-lucky-diax-by-file">
+                      Generate Lucky Diax by File
+                    </Link>
+                  ),
+                },
+
+                
               ],
             },
             {
