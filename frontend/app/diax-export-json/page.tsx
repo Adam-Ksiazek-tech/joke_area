@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Typography, message, Spin, Collapse, Divider, Input, Button, Checkbox } from "antd";
-import { DiaxRankingResponse, RankingItem } from "@/types/diax";
+import { DiaxRankingResponse } from "@/types/diax";
 
 const { Title, Paragraph } = Typography;
 
@@ -23,8 +23,6 @@ export default function DiaxExportRankingJSON() {
         return `diax_ranking_${dd}_${mm}_${yyyy}.json`;
     };
     const [fileName, setFileName] = useState(getTodayFileName);
-
-    const ranking: RankingItem[] = data?.ranking ?? [];
 
     useEffect(() => {
         const load = async () => {
@@ -68,7 +66,7 @@ export default function DiaxExportRankingJSON() {
         if (!data) return;
 
         const blob = new Blob(
-            [JSON.stringify(filtered, null, 2)],
+            [JSON.stringify(data, null, 2)],
             { type: "application/json" }
         );
 
@@ -126,7 +124,7 @@ export default function DiaxExportRankingJSON() {
                                 label: "Filtered ranking",
                                 children: (
                                     <Paragraph code>
-                                        {JSON.stringify(ranking, null, 2)}
+                                        {JSON.stringify(data, null, 2)}
                                     </Paragraph>
                                 ),
                             },
