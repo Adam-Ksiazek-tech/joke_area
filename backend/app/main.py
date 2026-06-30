@@ -10,14 +10,14 @@ app = FastAPI(
         {
             "name": "Diax",
             "description": "Integracje i operacje Diax"
+        },        
+        {
+            "name": "Lucky-Diax",
+            "description": "Konkurs Lucky Diax"
         },
         {
             "name": "Joke-area",
             "description": "Operacje na wiadomościach i członkach"
-        },
-        {
-            "name": "Lucky-Diax",
-            "description": "Konkurs Lucky Diax"
         },
     ]
 )
