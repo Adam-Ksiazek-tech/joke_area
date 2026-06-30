@@ -8,9 +8,7 @@ class LuckyDiaxService:
     def draw(request: LuckyDiaxRequestDTO) -> LuckyDiaxResponseDTO:
 
         participants = request.ranking
-        print (f"\participants: {participants}")
-
-
+        
         total_points = sum(p.total for p in participants)
         date_number = int(request.date.without_separator)
         checksum = total_points + date_number
