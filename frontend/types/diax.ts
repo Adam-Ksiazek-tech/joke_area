@@ -47,18 +47,16 @@ export interface DiaxImportUploadResponse {
   total: number;
 }
 
+export interface RankingItem {
+  rank: number;
+  sender_name: string;
+  total: number;
+}
+
 export interface DiaxRankingResponse {
   status: "ok" | "error";
-
-  // przykładowe pola – dopasujemy dokładnie po API jak zobaczymy response
-  players?: number;
-  sum_total?: number;
-
-  file?: string;
-
-  // jeśli backend zwraca listę rankingów (częste case)
-  data?: unknown;
-
-  // fallback na pełny payload (bez any)
-  [key: string]: string | number | boolean | object | null | undefined;
+  players: number;
+  sum_total: number;
+  count: number;
+  ranking: RankingItem[];
 }

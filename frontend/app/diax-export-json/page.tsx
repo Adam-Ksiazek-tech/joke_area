@@ -1,14 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Typography, message, Spin, Collapse, Divider } from "antd";
-import { DiaxRankingResponse } from "@/types/diax";
+import { Typography, message, Spin, Collapse, Divider, Input, Button, Checkbox } from "antd";
+import { DiaxRankingResponse, RankingItem } from "@/types/diax";
 
 const { Title, Paragraph } = Typography;
 
 export default function DiaxExportRankingJSON() {
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState<DiaxRankingResponse | null>(null);
+
+    
+    const [onlyPositive, setOnlyPositive] = useState(true);
+
+    const getTodayFileName = () => {
+        const now = new Date();
+
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+
+        return `diax_ranking_${dd}_${mm}_${yyyy}.json`;
+    };
+    const [fileName, setFileName] = useState(getTodayFileName);
+
 
     useEffect(() => {
         const load = async () => {
@@ -43,6 +58,34 @@ export default function DiaxExportRankingJSON() {
         load();
     }, []);
 
+
+    const filtered: RankingItem[] = (data?.ranking ?? []).filter(x =>
+        onlyPositive ? x.total > 0 : true
+    );
+
+    const handleSave = () => {
+        if (!data) return;
+
+        const blob = new Blob(
+            [JSON.stringify(filtered, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName.endsWith(".json")
+            ? fileName
+            : `${fileName}.json`;
+
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+        message.success("File saved");
+    };
+
     return (
         <main style={{ padding: 24 }}>
             <Title level={3}>Diax Export Ranking | JSON View</Title>
@@ -53,15 +96,36 @@ export default function DiaxExportRankingJSON() {
                 <>
                     <Divider />
 
+                    <Input
+                        value={fileName}
+                        onChange={(e) => setFileName(e.target.value)}
+                        style={{ marginBottom: 12 }}
+                    />
+
+                    <Checkbox
+                        checked={onlyPositive}
+                        onChange={(e) => setOnlyPositive(e.target.checked)}
+                    >
+                        Zapisz tylko wyniki &gt; 0
+                    </Checkbox>
+
+                    <div style={{ marginTop: 12 }}>
+                        <Button type="primary" onClick={handleSave}>
+                            Save JSON
+                        </Button>
+                    </div>
+
+                    <Divider />
+
                     <Collapse
                         defaultActiveKey={["1"]}
                         items={[
                             {
                                 key: "1",
-                                label: "Raw JSON response",
+                                label: "Filtered ranking",
                                 children: (
                                     <Paragraph code>
-                                        {JSON.stringify(data, null, 2)}
+                                        {JSON.stringify(filtered, null, 2)}
                                     </Paragraph>
                                 ),
                             },
