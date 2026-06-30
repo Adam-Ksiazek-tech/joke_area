@@ -5,7 +5,7 @@ import json
 import tempfile
 from fastapi import UploadFile, File
 
-from datetime import datetime
+from datetime import date, datetime
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pymongo import ASCENDING
@@ -425,8 +425,14 @@ def diax_ranking():
             for index, item in enumerate(result["ranking"], start=1)
         ]
 
+        today = date.today()
+        
         return {
             "status": "ok",
+            "data": {
+                "date_beauty": today.strftime("%Y-%m-%d"),
+                "without_separator": today.strftime("%Y%m%d"),
+            },
             "players": result["players"],
             "sum_total": result["sum_total"],
             "count": len(ranking),
