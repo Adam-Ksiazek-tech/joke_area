@@ -19,9 +19,6 @@ export default function AntdLayout({
 }) {
   const pathname = usePathname();
 
-  const openKeys =
-    pathname.startsWith("/members") ? ["members"] : [];
-
   return (
     <Layout className="min-h-screen">
       <Header className="flex items-center bg-white shadow px-6">
@@ -29,8 +26,8 @@ export default function AntdLayout({
 
         <Menu
           mode="horizontal"
-          selectedKeys={[pathname]}
-          openKeys={openKeys}
+          selectedKeys={[pathname]}          
+          
           className={`${styles.menu} flex-1 border-none`}
           items={[
             { key: "/", label: <Link href="/">Home</Link> },
@@ -39,8 +36,25 @@ export default function AntdLayout({
             { key: "/diax-import-json", label: <Link href="/diax-import-json">Import JSON (legacy)</Link> },
             { key: "/diax-messages", label: <Link href="/diax-messages">Diax Messages</Link> },
             { key: "/diax-by-sender", label: <Link href="/diax-by-sender">By Sender</Link> },
-            { key: "/diax-export-ranking", label: <Link href="/diax-export-ranking">Generate Ranking</Link> },
-            { key: "/diax-export-json", label: <Link href="/diax-export-json">Generate JSON</Link> },
+
+            {
+              key: "Generate Output",
+              label: "Generate",
+              children: [
+                {
+                  key: "/diax-export-ranking",
+                  label: <Link href="/diax-export-ranking">Generate Txt Format</Link>,
+                },
+                {
+                  key: "/diax-export-json",
+                  label: <Link href="/diax-export-json">Generate Tuple</Link>,
+                },
+                {
+                  key: "/diax-export-json-v2",
+                  label: <Link href="/diax-export-json-v2">Generate pure JSON</Link>,
+                },
+              ],
+            },
             {
               key: "members",
               label: "Members",
