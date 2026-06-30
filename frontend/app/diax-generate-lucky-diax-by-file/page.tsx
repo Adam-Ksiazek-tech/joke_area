@@ -4,13 +4,23 @@ import { useState } from "react";
 import { Upload, Typography, message, Card, Button, Input } from "antd";
 import type { UploadProps } from "antd";
 
+import type {
+    LuckyDiaxPayload,
+    LuckyDiaxResponse,
+} from "@/frontend/types/luckyDiax";
+
 const { Title } = Typography;
 const { TextArea } = Input;
 
 export default function GenerateLuckyDiaxByFile() {
     const [fileContent, setFileContent] = useState<string>("");
+    const [jsonData, setJsonData] = useState<LuckyDiaxPayload | null>(null);
     const [fileName, setFileName] = useState<string>("file.txt");
-    const [processed, setProcessed] = useState(false);
+
+    const [apiResponse, setApiResponse] = useState<LuckyDiaxResponse | null>(null);
+    const [loading, setLoading] = useState(false);
+
+    const isValidJson = jsonData !== null;
 
     const props: UploadProps = {
         beforeUpload: (file) => {
@@ -28,9 +38,18 @@ export default function GenerateLuckyDiaxByFile() {
 
             reader.onload = (e) => {
                 const content = e.target?.result as string;
-                setFileContent(content || "");
-                setFileName(file.name);
-                setProcessed(false);
+
+                try {
+                    const parsed = JSON.parse(content) as LuckyDiaxPayload;
+
+                    setJsonData(parsed);
+                    setFileContent(content);
+                    setFileName(file.name);
+                    
+                } catch {
+                    message.error("Invalid JSON file");
+                    setJsonData(null);
+                }
             };
 
             reader.onerror = () => {
@@ -45,8 +64,41 @@ export default function GenerateLuckyDiaxByFile() {
         maxCount: 1,
     };
 
-    const handleProcess = () => {
-        setProcessed(true);
+    const handleProcess = async () => {
+        try {
+            if (!jsonData) {
+                message.error("No valid JSON loaded");
+                return;
+            }
+
+            setLoading(true);
+            setApiResponse(null); // 👈 reset poprzedniego wyniku
+
+            const res = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/lucky-diax/draw`,
+                {
+                    method: "POST",
+                    headers: {
+                        accept: "application/json",
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(jsonData),
+                }
+            );
+
+            if (!res.ok) {
+                throw new Error(`HTTP error: ${res.status}`);
+            }
+
+            const data: LuckyDiaxResponse = await res.json();
+
+            setApiResponse(data);
+        } catch (err) {
+            console.error(err);
+            message.error("Processing failed");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleSave = () => {
@@ -90,7 +142,12 @@ export default function GenerateLuckyDiaxByFile() {
                     />
 
                     <div style={{ marginTop: 16, display: "flex", gap: 12 }}>
-                        <Button type="primary" onClick={handleProcess}>
+                        <Button 
+                            type="primary" 
+                            onClick={handleProcess}
+                            disabled={!jsonData}
+                            loading={loading}
+                        >
                             Process Lucky Diax
                         </Button>
 
@@ -99,10 +156,12 @@ export default function GenerateLuckyDiaxByFile() {
                         </Button>
                     </div>
 
-                    {processed && (
-                        <div style={{ marginTop: 16, fontWeight: 500 }}>
-                            Processing done
-                        </div>
+                    {apiResponse && (
+                        <Card style={{ marginTop: 20 }} title="Lucky Diax Result">
+                            <div>
+                                🏆 <b>Winner:</b> {apiResponse.winner}
+                            </div>
+                        </Card>
                     )}
                 </Card>
             )}
