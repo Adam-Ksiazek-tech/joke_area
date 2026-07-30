@@ -22,7 +22,7 @@ services:
       - joke_mongodb
     volumes:
       - ./backend/app:/app
-      - ./backend/data:/data      
+      - ./data:/data
     env_file:
       - ./backend/.env
     ports:
@@ -56,8 +56,8 @@ services:
     ports:
       - "3002:3000"
     volumes:
-      - ./frontend:/app          # kod widoczny na hoście i w kontenerze
-      - /app/node_modules        # node_modules wewnątrz kontenera
+      - ./frontend:/app      
+      - ./data:/data
     env_file:
       - ./frontend/.env.local
     depends_on:

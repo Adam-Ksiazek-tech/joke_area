@@ -1,6 +1,9 @@
 import json
 from pymongo.collection import Collection
+
 from dto.member_dto import MemberDTO
+from dto.diax_ranking_entry_dto import DiaxRankingEntryDTO
+
 from typing import List, Dict
 
 def import_members_from_json(
@@ -52,3 +55,60 @@ def get_all_members(collection: Collection, limit: int = 100, offset: int = 0) -
         doc["_id"] = str(doc["_id"])  # konwersja ObjectId na string
         members.append(doc)
     return members
+
+def get_members_count(collection: Collection) -> int:
+    """
+    Zwraca całkowitą liczbę dokumentów w kolekcji members
+    """
+    return collection.count_documents({})
+
+def append_missing_members_to_ranking(
+    ranking: List[DiaxRankingEntryDTO],
+    members_collection,
+) -> List[DiaxRankingEntryDTO]:
+    """
+    Dopisuje do rankingu members,
+    którzy nie mają żadnych punktów diaxowania.
+    """
+
+    # 🔴 TO JEST TWÓJ FIX 500
+    if members_collection is None:
+        return ranking
+
+    ranked_senders = {
+        item.sender.strip().lower()
+        for item in ranking
+    }
+
+    members_cursor = members_collection.find(
+        {},
+        {"_id": 0}
+    )
+
+    members = [
+        MemberDTO.from_dict(doc)
+        for doc in members_cursor
+    ]
+
+    missing_members: List[DiaxRankingEntryDTO] = []
+
+    for member in members:
+
+        if not member.name:
+            continue
+
+        normalized_name = member.name.strip().lower()
+
+        if normalized_name not in ranked_senders:
+            missing_members.append(
+                DiaxRankingEntryDTO(
+                    sender=member.name,
+                    total=0
+                )
+            )
+
+    missing_members.sort(
+        key=lambda x: x.sender.lower()
+    )
+
+    return ranking + missing_members

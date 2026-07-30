@@ -1,0 +1,16 @@
+@reference "tailwindcss";
+
+.clock {
+  @apply h-9 px-3 flex items-center justify-center
+         rounded-md border
+         bg-gray-100 text-gray-800
+         font-mono text-sm;
+}
+
+.red {
+  @apply border-red-500;
+}
+
+.blue {
+  @apply border-blue-500;
+}

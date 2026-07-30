@@ -13,6 +13,7 @@ from helpers.mongo_helpers import (
 from helpers.member_helpers import (
     import_members_from_json,
     get_all_members,
+    get_members_count,
 )
 
 router = APIRouter(
@@ -100,7 +101,7 @@ def unique_texts():
 
 
 @router.post("/members/", summary="Import members.json do MongoDB")
-def import_members(file_path: str = "/data/members.json", clear_before: bool = False):
+def import_members(file_path: str = "/data/input/members.json", clear_before: bool = False):
     try:
         inserted = import_members_from_json(
             mongo.db["members"],
@@ -124,8 +125,12 @@ def list_members(limit: int = Query(50, ge=1, le=1000), offset: int = Query(0, g
             limit=limit,
             offset=offset,
         )
+
+        total = get_members_count(mongo.db["members"])
+
         return {
             "count": len(members),
+            "total": total,
             "offset": offset,
             "limit": limit,
             "members": members,

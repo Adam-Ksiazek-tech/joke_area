@@ -1,18 +1,29 @@
 import os
 import requests
 
-from datetime import datetime
+import json
+import tempfile
+from fastapi import UploadFile, File
+
+from datetime import date, datetime
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pymongo import ASCENDING
 
 from services.mongo_service import MongoService
 from helpers.diax_helpers import get_diax_by_sender
-# from helpers.diax_exporter import export_diax_grouped_by_sender
 from helpers.diax_helpers import get_diax_messages
+from helpers.diax_top_helpers import get_diax_top
+
 from helpers.diax_importer import import_diax_json
 from helpers.diax_text_parser import calculate_text_value
+from helpers.diax_helpers import patch_diax_message_text_value
 from helpers.solr_helpers import normalize_sender
+from fastapi import Path, Body
+from typing import List, Dict
+
+from helpers.diax_ranking_calculator import DiaxRankingCalculator
+
 
 SOLR_URL = os.getenv("SOLR_URL")
 
@@ -41,6 +52,30 @@ mongo = MongoService()
 #     unique=True
 # )
 
+
+@router.post("/import-json-upload")
+async def import_diax_upload(
+    file: UploadFile = File(...)
+):
+    try:
+        content = await file.read()
+        data = json.loads(content)
+
+        # zapis tymczasowy (jeśli Twoje importer wymaga pliku)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".json") as tmp:
+            tmp.write(content)
+            tmp_path = tmp.name
+
+        result = import_diax_json(
+            file_path=tmp_path,
+            collection=mongo.db["diax_messages"]
+        )
+
+        return JSONResponse(result)
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.post("/import-json", summary="Import danych Diax z JSON")
 def import_diax(
     file_path: str = "/data/input/diax_data.json"
@@ -65,6 +100,13 @@ def list_diax_messages(
     offset: int = Query(0, ge=0),
 ):
     try:
+        query = {}
+        if sender_name:
+            query["sender.name"] = sender_name
+        # 1️⃣ policz wszystkie pasujące dokumenty
+        total_count = mongo.db["diax_messages"].count_documents(query)
+
+        # 2️⃣ pobierz tylko stronę (limit/offset)
         messages = get_diax_messages(
             mongo.db["diax_messages"],
             sender_name=sender_name,
@@ -73,7 +115,7 @@ def list_diax_messages(
         )
 
         return {
-            "count": len(messages),
+            "count": total_count,
             "offset": offset,
             "limit": limit,
             "messages": messages,
@@ -174,9 +216,12 @@ def export_diax_sums(
         raise HTTPException(status_code=500, detail=str(e))
     
 @router.post(
-    "/export-ranking",
+    "/export-ranking-old",
     summary="Eksport rankingu diaxowania do pliku txt"
 )
+
+
+@router.post("/export-ranking")
 def export_diax_ranking(
     output_file: str = Query(
         default=default_ranking_path,
@@ -184,49 +229,56 @@ def export_diax_ranking(
     )
 ):
     try:
-        collection = mongo.db["diax_messages"]
-
-        ranking: dict[str, int] = {}
-        sum_total = 0
-
-        for doc in collection.find({}):
-            sender = doc.get("sender", {}).get("name", "Unknown")
-            text = doc.get("text", "")
-
-            value = calculate_text_value(text)
-
-            ranking[sender] = ranking.get(sender, 0) + value
-            sum_total += value
-
-        # sortowanie malejąco po wartości
-        sorted_ranking = sorted(
-            ranking.items(),
-            key=lambda x: x[1],
-            reverse=True
+        calculator = DiaxRankingCalculator(
+            mongo.db["diax_messages"],
+            members_collection=mongo.db["members"]
         )
+        result = calculator.calculate()
 
-        # upewniamy się, że katalog istnieje
         os.makedirs(os.path.dirname(output_file), exist_ok=True)
 
-        # zapis pliku
-        with open(output_file, "w", encoding="utf-8") as f:
-            f.write(f"Wyniki diaxowania | sum total = {sum_total}\n\n")
+        # with open(output_file, "w", encoding="utf-8") as f:
+        #     f.write(
+        #         f"Wyniki diaxowania | "
+        #         f"sum total = {result['sum_total']}\n"                
+        #     )
 
-            for idx, (sender, total) in enumerate(sorted_ranking, start=1):
-                f.write(f"{idx}. {sender}: {total}\n")
+        #     for idx, item in enumerate(result["ranking"], start=1):
+        #         f.write(f"{idx}. {item.sender}: {item.total}\n")
+
+        with open(output_file, "w", encoding="utf-8") as f:
+            f.write(
+                f"Wyniki diaxowania | "
+                f"sum total = {result['sum_total']}\n\n"                
+            )
+
+            non_zero = [item for item in result["ranking"] if item.total != 0]
+            zeros = [item for item in result["ranking"] if item.total == 0]
+
+            # --- NIEZEROWI ---
+            for item in non_zero:
+                f.write(f"{item.sender}: {item.total}\n")
+
+            
+
+            # --- ZERA ---
+            # f.write("\n")
+            # if zeros:
+            #     zeros_line = ", ".join(item.sender for item in zeros)
+            #     f.write(f"Nie odnotowano wpłaty: {zeros_line}\n")
+
+            f.write("Zachęcamy każdego do diaxowania przynajmniej jednego obozu. Każde wsparcie zwiększa siłę i potencjał gildii, a diaxowanie co najmniej jednego obozu stanowi bilet wstępu do konkursu Lucky Diax.")
 
         return {
             "status": "ok",
             "file": output_file,
-            "players": len(sorted_ranking),
-            "sum_total": sum_total
+            "players": result["players"],
+            "sum_total": result["sum_total"],
         }
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 @router.post(
     "/export-json",
@@ -328,3 +380,100 @@ def search_general(q: str, rows: int = 50):
         "count": data["numFound"],
         "messages": data["docs"]
     }
+
+
+@router.patch(
+    "/messages/{id}",
+    summary="Ręczna korekta text_value wiadomości Diax."
+)
+def patch_diax_message(
+    id: int = Path(..., description="ID wiadomości Diax"),
+    text_value: int = Body(..., embed=True, description="Nowa wartość text_value")
+):
+    try:
+        result = patch_diax_message_text_value(
+            collection=mongo.db["diax_messages"],
+            message_id=id,
+            text_value=text_value
+        )
+        return result
+
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+@router.get(
+    "/ranking",
+    summary="Pełny ranking diaxowania. Możne uwzględniać zerowe wartości diaxowania lub je filtrować."
+)
+def diax_ranking(include_zero: bool = True):
+    try:
+        calculator = DiaxRankingCalculator(
+            mongo.db["diax_messages"],
+            members_collection=mongo.db["members"]
+        )
+
+        result = calculator.calculate()
+        ranking = [
+            {
+                "rank": index,
+                "sender_name": item.sender,                
+                "total": item.total,
+            }
+            for index, item in enumerate(result["ranking"], start=1)
+        ]
+
+        if not include_zero:
+            ranking = [r for r in ranking if r["total"] > 0]
+        # ponumeruj ponownie po filtrze
+        ranking = [
+            {**r, "rank": i}
+            for i, r in enumerate(ranking, start=1)
+        ]
+        
+        today = date.today()
+        
+        return {
+            "status": "ok",
+            "date": {
+                "date_beauty": today.strftime("%Y-%m-%d"),
+                "without_separator": today.strftime("%Y%m%d"),
+            },
+            "players": result["players"],
+            "sum_total": result["sum_total"],
+            "count": len(ranking),
+            "ranking": ranking,
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get(
+    "/top",
+    summary="Ranking nadawców Diax (Top N)"
+)
+def diax_top(
+    limit: int = Query(
+        3,
+        ge=1,
+        le=20,
+        description="Ilość pozycji w rankingu (np. 3, 5)"
+    )
+):
+    try:
+        top = get_diax_top(
+            mongo.db["diax_messages"],
+            limit=limit
+        )
+
+        return {
+            "status": "ok",
+            "limit": limit,
+            "count": len(top),
+            "top": top
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

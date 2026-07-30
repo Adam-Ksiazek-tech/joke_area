@@ -1,0 +1,12 @@
+.menu {
+  /* background: white; */
+}
+
+.menu :global(.ant-menu-item) {
+  font-weight: 500;
+}
+
+.menu :global(.ant-menu-item-selected) {
+  color: red;
+  /* border-bottom: 3px solid #1677ff; */
+}
