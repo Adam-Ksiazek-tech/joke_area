@@ -65,6 +65,17 @@ export default function AntdLayout({
                     </Link>
                   ),
                 },
+                {
+                  type: "divider",
+                },
+                {
+                  key: "/poker-nk",
+                  label: (
+                    <Link href="/poker-nk">
+                      Generate Poker NK
+                    </Link>
+                  ),
+                },
 
                 
               ],
